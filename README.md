@@ -69,6 +69,7 @@ a simple float. Sending reactions is unaffected.
 | `content.js` | Picker UI, + button, Meet-style local float, chat fallback |
 | `emoji-data.js` | Emoji list (generated from `unicode-emoji-json`) |
 | `tests/` | Mock Meet pages and an end-to-end Playwright test suite |
+| `store-assets/` | Chrome Web Store icon, promo tiles and screenshot |
 | `scripts/build.sh` | Builds `dist/meet-emoji-plus-<version>.zip` for the store |
 | `scripts/publish_cws.py` | Uploads a zip to the Chrome Web Store and submits it for review |
 | `.github/workflows/` | CI and release pipelines |
