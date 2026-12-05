@@ -117,6 +117,11 @@ async def test_reactions(browser):
 
     await compose.fill("hello there")
     check("long text switches to chat", await ui.locator(".send").text_content() == "To chat")
+    check("no animated-emoji dots", await ui.locator(".grid button.anim").count() == 0)
+    await ui.locator(".search").fill("cat")
+    await page.wait_for_timeout(200)
+    found = await ui.locator(".grid button").evaluate_all("bs => bs.map(b => b.title)")
+    check("search matches word starts only", "cat face" in found and "identification card" not in found, len(found))
     support = ui.locator("a.support")
     check("support link points to Buy Me a Coffee",
           await support.get_attribute("href") == "https://buymeacoffee.com/shubhampal98"
