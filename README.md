@@ -119,6 +119,9 @@ Meet Emoji Plus is free. If it made your calls more fun, you can
 [buy me a coffee](https://buymeacoffee.com/shubhampal98) ☕. There's also a small
 "☕ Support" link in the picker footer. It only opens the page when you click it.
 
+## Privacy
+Meet Emoji Plus collects no data. See the [privacy policy](PRIVACY.md).
+
 ## Caveats
 - This uses Meet's private, undocumented setup. Google can change it at any time,
   which would break reactions until the extension is updated.
