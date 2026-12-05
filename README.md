@@ -1,0 +1,83 @@
+# Meet Emoji Plus
+
+Send any of 1,900+ emojis as a real Google Meet reaction, the kind that floats up
+for everyone in the call, even on a free Google account.
+
+## Install (Chrome, Edge, Brave)
+1. Clone this repo (or download it as a ZIP and unzip it).
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and pick the repo folder.
+4. Refresh any open Google Meet tab (it must load after the extension).
+
+To update after pulling changes, click the reload icon on the extension in
+`chrome://extensions`, then refresh Meet.
+
+## Use
+- Open Meet's reactions bar (the smiley button in the bottom toolbar). A **+** now sits
+  right after Meet's own emojis. Click it to open the picker, or press **Alt+E** anytime.
+- **Click** an emoji to send it as a reaction.
+- Search by name ("rocket", "fire", "heart eyes"); Enter sends the top result.
+- The ✋ button sets skin tone. Recently used emojis appear at the top.
+- A small blue dot marks emojis that **animate** in Meet; the ✨ tab lists them all.
+
+Options at the bottom of the picker:
+- **As reaction**: on = real reaction; off = send in chat instead.
+- **Show mine**: Meet doesn't show you your own reactions sent this way, so the
+  extension plays one on your screen using Meet's own reaction layer, styles and
+  animation (same keyframes, 2.2–3s random duration, 30fps steps, random position,
+  "You" label). Others see Meet's real reaction.
+- **Auto-close chat**: for chat mode, closes the chat panel after sending.
+
+## How it works
+Meet sends reactions over a WebRTC data channel named "reactions" with a small
+protobuf message containing the emoji. The extension catches that channel when
+Meet creates it (`reactions-main.js`) and sends the same message with the emoji
+you pick. Google's servers pass any emoji through to other participants.
+
+If the channel can't be found (e.g. the Meet tab was open before you installed
+the extension), it falls back to sending the emoji in chat, then refresh Meet.
+
+## Which emojis animate
+Meet draws each reaction from Google's Noto emoji images, at
+fonts.gstatic.com/s/e/notoemoji/<version>/<emoji code>/512.webp. Emojis in Google's
+Noto Animated Emoji set (about 880) play an animation; all others show a still image.
+The extension downloads that list from googlefonts.github.io/noto-emoji-animation
+(cached for a week) to mark them. Meet's own list can differ slightly.
+
+Custom stickers or GIFs can't be sent as reactions: everyone's Meet builds the image
+address from the emoji itself, always on Google's server, so there's no way to point
+it at your own image.
+
+## If Meet changes its page
+The + button is drawn by the extension (Meet deletes anything added inside its own
+reaction row) and placed right after Meet's last reaction button (`button[data-emoji]`).
+The local animation uses Meet's class names (see `MEET` in `content.js`). If Google renames them,
+the + button won't appear (Alt+E still works) and your own animation falls back to
+a simple float. Sending reactions is unaffected.
+
+## Project layout
+| File | What it does |
+|---|---|
+| `manifest.json` | Chrome extension manifest (Manifest V3) |
+| `reactions-main.js` | Runs in Meet's page context at load; finds the `reactions` data channel and encodes/sends reaction messages |
+| `content.js` | Picker UI, + button, Meet-style local float, emoji chat fallback |
+| `emoji-data.js` | Emoji list (generated from `unicode-emoji-json`) |
+| `tests/` | Mock Meet pages and an end-to-end Playwright test suite |
+
+## Tests
+```
+pip install playwright && playwright install chromium
+python tests/run_tests.py
+```
+The mock pages copy the parts of Meet the extension relies on (reaction bar, reaction
+layer, chat panel). Reactions go over a real WebRTC data channel between two local
+peers, so the exact bytes sent are checked. Set `CHROME_PATH` to use a specific browser.
+
+## Caveats
+- This uses Meet's private, undocumented setup. Google can change it at any time,
+  which would break reactions until the extension is updated.
+- It goes beyond what Google's interface allows for free accounts; using it is at
+  your own risk with regard to Google's terms. Prefer a personal account.
+- Your own screen doesn't show the real reaction badge, only the extension's animation.
+
+Emoji data: unicode-emoji-json (MIT License).

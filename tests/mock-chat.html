@@ -1,0 +1,12 @@
+<html><body style="background:#202124;margin:0;height:100vh">
+<button id="chatbtn" aria-label="Chat with everyone">chat</button>
+<aside id="panel" style="display:none;position:fixed;right:0;top:0;width:300px;height:100%;background:#fff">
+ <div id="log"></div>
+ <div><textarea aria-label="Send a message"></textarea><button id="send" aria-label="Send a message" disabled>Send</button></div>
+</aside>
+<script>
+const p=document.getElementById('panel'),ta=p.querySelector('textarea'),sb=document.getElementById('send');
+document.getElementById('chatbtn').onclick=()=>{p.style.display=p.style.display=='none'?'block':'none'};
+ta.addEventListener('input',()=>sb.disabled=!ta.value);
+sb.onclick=()=>{window.sent=(window.sent||[]).concat(ta.value);ta.value='';sb.disabled=true};
+</script></body></html>
