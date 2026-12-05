@@ -1,4 +1,4 @@
-/* Meet Emoji Plus — content script for meet.google.com */
+/* Emoji Plus for Google Meet — content script for meet.google.com */
 (() => {
   'use strict';
   if (window.__meetEmojiPlusLoaded) return;
@@ -199,7 +199,7 @@
       }
       return true;
     } catch (err) {
-      console.warn('[Meet Emoji Plus]', err);
+      console.warn('[Emoji Plus for Google Meet]', err);
       toast('Something went wrong sending that emoji.');
       return false;
     } finally {
@@ -325,7 +325,7 @@
     <div class="tabs"></div>
     <div class="grid-wrap"></div>
     <div class="foot">
-      <span class="foot-row"><span>Click an emoji to send it</span><a class="support" href="https://buymeacoffee.com/shubhampal98" target="_blank" rel="noopener noreferrer" title="Support Meet Emoji Plus on Buy Me a Coffee">☕ Support</a></span>
+      <span class="foot-row"><span>Click an emoji to send it</span><a class="support" href="https://buymeacoffee.com/shubhampal98" target="_blank" rel="noopener noreferrer" title="Support Emoji Plus for Google Meet on Buy Me a Coffee">☕ Support</a></span>
       <span style="display:flex;gap:10px">
         <label title="Send as a real Meet reaction (off = send in chat)"><input type="checkbox" class="opt-react" /> As reaction</label>
         <label title="Show your own emoji on your screen (Meet doesn't show it to you)"><input type="checkbox" class="opt-burst" /> Show mine</label>

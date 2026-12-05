@@ -1,9 +1,9 @@
 ---
 name: release-extension
-description: Ship a change of Meet Emoji Plus, from branch and PR through version bump, tag, GitHub Release and the Chrome Web Store pipeline. Use when preparing a release, rolling out the held-back text reactions, or debugging the release workflow.
+description: Ship a change of Emoji Plus for Google Meet, from branch and PR through version bump, tag, GitHub Release and the Chrome Web Store pipeline. Use when preparing a release, rolling out the held-back text reactions, or debugging the release workflow.
 ---
 
-# Releasing Meet Emoji Plus
+# Releasing Emoji Plus for Google Meet
 
 ## 1. Change → PR
 1. Branch from `main` (`feature/...`, `fix/...`, `docs/...`).

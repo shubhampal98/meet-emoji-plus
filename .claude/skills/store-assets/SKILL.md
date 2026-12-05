@@ -1,6 +1,6 @@
 ---
 name: store-assets
-description: Re-render or change the Chrome Web Store images (store icon, promo tiles, screenshots) and the extension icons for Meet Emoji Plus. Use after any visible UI change or when adding a new screenshot scene.
+description: Re-render or change the Chrome Web Store images (store icon, promo tiles, screenshots) and the extension icons for Emoji Plus for Google Meet. Use after any visible UI change or when adding a new screenshot scene.
 ---
 
 # Store images and icons

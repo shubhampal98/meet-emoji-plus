@@ -33,7 +33,7 @@ p {{ color: rgba(255,255,255,.82); font-weight:500; }}
 small = f'''{emoji_field(440, 280, 14, 7, [(30, 30, 410, 262)], (22, 46))}
 <div style="position:absolute;left:0;right:0;top:46px;display:flex;flex-direction:column;align-items:center;gap:18px">
 {LOGO.format(s=112, f=72, m=5)}
-<h1 style="font-size:34px">Meet Emoji Plus</h1></div>'''
+<div style="text-align:center"><h1 style="font-size:36px">Emoji Plus</h1><p style="font-size:15px;margin-top:2px">for Google Meet</p></div></div>'''
 open(OUT + 'small.html', 'w').write(page(440, 280, small))
 
 # marquee 1400x560
@@ -41,8 +41,9 @@ bar = ''.join(f'<span class="emo" style="font-size:40px">{e}</span>' for e in ["
 marq = f'''{emoji_field(1400, 560, 30, 11, [(80, 110, 800, 410), (610, 380, 1360, 520)], (26, 68))}
 <div style="position:absolute;left:110px;top:150px;display:flex;align-items:center;gap:40px">
 {LOGO.format(s=190, f=122, m=8)}
-<div><h1 style="font-size:76px;line-height:1.05">Meet Emoji<br>Plus</h1>
-<p style="font-size:30px;margin-top:18px">React with any emoji.</p></div></div>
+<div><h1 style="font-size:80px;line-height:1.05">Emoji Plus</h1>
+<p style="font-size:34px;margin-top:6px;font-weight:600;color:#fff">for Google Meet</p>
+<p style="font-size:28px;margin-top:22px">React with any emoji.</p></div></div>
 <div style="position:absolute;left:640px;top:410px;display:flex;align-items:center;gap:22px;padding:18px 28px;border-radius:44px;background:rgba(20,10,60,.55);box-shadow:0 10px 30px rgba(0,0,0,.3), inset 0 0 0 2px rgba(255,255,255,.15)">
 {bar}<span style="width:52px;height:52px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.35)"><svg viewBox="0 0 24 24" width="34" height="34"><path fill="#4b2bd6" d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></span></div>'''
 open(OUT + 'marquee.html', 'w').write(page(1400, 560, marq))

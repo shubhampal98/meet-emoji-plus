@@ -1,4 +1,4 @@
-/* Meet Emoji Plus — runs in the page's own JS context (MAIN world) at document_start.
+/* Emoji Plus for Google Meet — runs in the page's own JS context (MAIN world) at document_start.
  * Finds the WebRTC data channel Meet uses for reactions ("reactions") and sends
  * reaction messages for any emoji when asked by the extension's content script. */
 (() => {

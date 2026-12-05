@@ -1,8 +1,8 @@
-# Privacy Policy: Meet Emoji Plus
+# Privacy Policy: Emoji Plus for Google Meet
 
 _Last updated: 6 December 2026_
 
-Meet Emoji Plus is a Chrome extension that adds an emoji picker to Google Meet and
+Emoji Plus for Google Meet is a Chrome extension that adds an emoji picker to Google Meet and
 sends the emoji you pick as a Meet reaction in your own call.
 
 ## What the extension collects

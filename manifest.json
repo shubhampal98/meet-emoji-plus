@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
-  "name": "Meet Emoji Plus",
-  "version": "2.1.5",
+  "name": "Emoji Plus for Google Meet",
+  "version": "2.1.6",
   "description": "Send any emoji as a real Google Meet reaction, from a + button next to Meet's own reactions. Search, skin tones, recents.",
   "permissions": ["storage"],
   "icons": {

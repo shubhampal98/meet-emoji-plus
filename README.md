@@ -1,4 +1,4 @@
-# Meet Emoji Plus
+# Emoji Plus for Google Meet
 
 Send any of 1,900+ emojis as a real Google Meet reaction, the kind that floats up
 for everyone in the call, even on a free Google account.
@@ -68,6 +68,7 @@ a simple float. Sending reactions is unaffected.
 | `scripts/build.sh` | Builds `dist/meet-emoji-plus-<version>.zip` for the store |
 | `scripts/publish_cws.py` | Uploads a zip to the Chrome Web Store and submits it for review |
 | `.github/workflows/` | CI and release pipelines |
+| `STORE_LISTING.md` | Everything to fill in on the Chrome Web Store dashboard |
 
 ## Tests
 ```
@@ -111,12 +112,12 @@ From then on, each version tag also uploads the zip and submits it for review
 against a real store item yet, so watch the first run's log.
 
 ## Support
-Meet Emoji Plus is free. If it made your calls more fun, you can
+Emoji Plus for Google Meet is free. If it made your calls more fun, you can
 [buy me a coffee](https://buymeacoffee.com/shubhampal98) ☕. There's also a small
 "☕ Support" link in the picker footer. It only opens the page when you click it.
 
 ## Privacy
-Meet Emoji Plus collects no data. See the [privacy policy](PRIVACY.md).
+Emoji Plus for Google Meet collects no data. See the [privacy policy](PRIVACY.md).
 
 ## Caveats
 - This uses Meet's private, undocumented setup. Google can change it at any time,

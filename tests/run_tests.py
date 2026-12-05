@@ -1,5 +1,5 @@
 """
-End-to-end tests for Meet Emoji Plus, run against mock Meet pages with Playwright.
+End-to-end tests for Emoji Plus for Google Meet, run against mock Meet pages with Playwright.
 
     pip install playwright && playwright install chromium
     python tests/run_tests.py            # or: CHROME_PATH=/path/to/chrome python tests/run_tests.py

@@ -55,7 +55,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
           ZIP: ${{ steps.build.outputs.zip }}
-        run: gh release create "$TAG" "$ZIP" --title "Meet Emoji Plus $TAG" --generate-notes --verify-tag
+        run: gh release create "$TAG" "$ZIP" --title "Emoji Plus for Google Meet $TAG" --generate-notes --verify-tag
 
       - uses: actions/upload-artifact@v4
         with:

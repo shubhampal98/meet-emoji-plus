@@ -1,9 +1,9 @@
 ---
 name: test-extension
-description: Run or extend the end-to-end test suite for Meet Emoji Plus (Playwright against mock Meet pages with a real WebRTC loopback). Use before every commit and whenever behaviour changes.
+description: Run or extend the end-to-end test suite for Emoji Plus for Google Meet (Playwright against mock Meet pages with a real WebRTC loopback). Use before every commit and whenever behaviour changes.
 ---
 
-# Testing Meet Emoji Plus
+# Testing Emoji Plus for Google Meet
 
 ## Run
 ```
