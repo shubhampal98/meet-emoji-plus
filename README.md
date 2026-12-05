@@ -18,7 +18,7 @@ To update after pulling changes, click the reload icon on the extension in
 - **Click** an emoji to send it as a reaction.
 - Search by name ("rocket", "fire", "heart eyes"); Enter sends the top result.
 - The ✋ button sets skin tone. Recently used emojis appear at the top.
-- A small blue dot marks emojis that **animate** in Meet; the ✨ tab lists them all.
+- The ✨ tab lists every emoji that **animates** in Meet.
 
 Options at the bottom of the picker:
 - **As reaction**: on = real reaction; off = send in chat instead.
@@ -42,7 +42,7 @@ Meet draws each reaction from Google's Noto emoji images, at
 fonts.gstatic.com/s/e/notoemoji/<version>/<emoji code>/512.webp. Emojis in Google's
 Noto Animated Emoji set (about 880) play an animation; all others show a still image.
 The extension downloads that list from googlefonts.github.io/noto-emoji-animation
-(cached for a week) to mark them. Meet's own list can differ slightly.
+(cached for a week) for the ✨ tab. Meet's own list can differ slightly.
 
 Custom stickers or GIFs can't be sent as reactions: everyone's Meet builds the image
 address from the emoji itself, always on Google's server, so there's no way to point
@@ -63,7 +63,8 @@ a simple float. Sending reactions is unaffected.
 | `content.js` | Picker UI, + button, Meet-style local float, emoji chat fallback |
 | `emoji-data.js` | Emoji list (generated from `unicode-emoji-json`) |
 | `tests/` | Mock Meet pages and an end-to-end Playwright test suite |
-| `store-assets/` | Chrome Web Store icon, promo tiles and screenshot |
+| `store-assets/` | Chrome Web Store icon, promo tiles and screenshots |
+| `scripts/store-assets/` | Renders the store images and extension icons (`python scripts/store-assets/render.py`) |
 | `scripts/build.sh` | Builds `dist/meet-emoji-plus-<version>.zip` for the store |
 | `scripts/publish_cws.py` | Uploads a zip to the Chrome Web Store and submits it for review |
 | `.github/workflows/` | CI and release pipelines |
