@@ -99,6 +99,7 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
 | `store-assets/` | Store icon, promo tiles, screenshots. |
 | `.github/workflows/` | `ci.yml` (every push/PR) and `release.yml` (version tags). |
 | `PRIVACY.md` | Privacy policy used by the store listing and the OAuth consent screen. |
+| `STORE_LISTING.md` | All Chrome Web Store dashboard fields (description, privacy answers, test instructions). |
 
 ## Commands
 ```
@@ -137,6 +138,9 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
 - Monetization: a small optional "☕ Support" link to `buymeacoffee.com/shubhampal98` in the
   picker footer, README and `.github/FUNDING.yml`. Never pop up, nag or gate features.
 - Publisher declared **non-trader** in the Chrome Web Store (free hobby extension).
+- The store name stays **Meet Emoji Plus**. A rename to "Emoji Plus for Google Meet" (to stay
+  clearer of Google's trademark guidelines) was offered and declined; don't propose it again
+  unless the store rejects the name.
 - Repo is public on GitHub (`shubhampal98/meet-emoji-plus`).
 
 ## Rules for agents
