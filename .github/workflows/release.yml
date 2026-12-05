@@ -1,0 +1,97 @@
+name: Release
+
+# Runs when a version tag is pushed, e.g.:
+#   git tag v2.1.1 && git push origin v2.1.1
+# The tag must match "version" in manifest.json.
+#
+# 1. Runs the full CI (tests + build).
+# 2. Creates a GitHub Release with the extension zip attached.
+# 3. Uploads to the Chrome Web Store and submits for review, ONLY if the repository
+#    variable CWS_PUBLISH is set to "true" (off by default). See README > Releasing.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  github-release:
+    name: GitHub Release
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      version: ${{ steps.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build zip
+        id: build
+        run: bash scripts/build.sh
+
+      - name: Check tag matches manifest version
+        env:
+          TAG: ${{ github.ref_name }}
+          VERSION: ${{ steps.build.outputs.version }}
+        run: |
+          if [[ "$TAG" != "v$VERSION" ]]; then
+            echo "::error::Tag $TAG does not match manifest.json version $VERSION (expected v$VERSION)"
+            exit 1
+          fi
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          ZIP: ${{ steps.build.outputs.zip }}
+        run: gh release create "$TAG" "$ZIP" --title "Meet Emoji Plus $TAG" --generate-notes --verify-tag
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-zip
+          path: ${{ steps.build.outputs.zip }}
+          if-no-files-found: error
+
+  chrome-web-store:
+    name: Chrome Web Store
+    needs: github-release
+    # Off until you set the repository variable CWS_PUBLISH=true.
+    if: vars.CWS_PUBLISH == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Add required reviewers to this environment in Settings > Environments
+    # to approve each store submission by hand.
+    environment: chrome-web-store
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-zip
+          path: dist
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Upload and submit for review
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISH_TYPE: ${{ vars.CWS_PUBLISH_TYPE || 'DEFAULT_PUBLISH' }}
+          VERSION: ${{ needs.github-release.outputs.version }}
+        run: python scripts/publish_cws.py "dist/meet-emoji-plus-$VERSION.zip" --publish-type "$PUBLISH_TYPE"

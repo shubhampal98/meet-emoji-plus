@@ -69,6 +69,9 @@ a simple float. Sending reactions is unaffected.
 | `content.js` | Picker UI, + button, Meet-style local float, chat fallback |
 | `emoji-data.js` | Emoji list (generated from `unicode-emoji-json`) |
 | `tests/` | Mock Meet pages and an end-to-end Playwright test suite |
+| `scripts/build.sh` | Builds `dist/meet-emoji-plus-<version>.zip` for the store |
+| `scripts/publish_cws.py` | Uploads a zip to the Chrome Web Store and submits it for review |
+| `.github/workflows/` | CI and release pipelines |
 
 ## Tests
 ```
@@ -78,6 +81,38 @@ python tests/run_tests.py
 The mock pages copy the parts of Meet the extension relies on (reaction bar, reaction
 layer, chat panel). Reactions go over a real WebRTC data channel between two local
 peers, so the exact bytes sent are checked. Set `CHROME_PATH` to use a specific browser.
+
+## CI and releasing
+**CI** (`.github/workflows/ci.yml`) runs on every push and pull request: JavaScript
+syntax check, manifest check, the Playwright test suite, then builds the extension zip
+(downloadable from the run's artifacts).
+
+**Release** (`.github/workflows/release.yml`) runs when you push a version tag:
+1. Bump `"version"` in `manifest.json`, commit, and push to `main`.
+2. Tag that commit with the same version and push the tag:
+   ```
+   git tag v2.1.1
+   git push origin v2.1.1
+   ```
+3. The workflow reruns CI, checks the tag matches the manifest, and creates a GitHub
+   Release with the zip attached (`scripts/build.sh` builds it).
+
+**Chrome Web Store upload is off by default.** To turn it on:
+1. Publish the first version by hand in the
+   [Developer Dashboard](https://chrome.google.com/webstore/devconsole) (the API can't
+   create new items) and fill in the Store listing and Privacy tabs.
+2. Create OAuth credentials for the Chrome Web Store API and get a refresh token
+   ([guide](https://developer.chrome.com/docs/webstore/using-api)).
+3. In GitHub > Settings > Environments, create an environment named `chrome-web-store`
+   (optionally with yourself as required reviewer, to approve each submission) and add
+   these secrets: `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`,
+   `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`.
+4. In Settings > Secrets and variables > Actions > Variables, add `CWS_PUBLISH` = `true`.
+   Optionally add `CWS_PUBLISH_TYPE` = `STAGED_PUBLISH` to review-then-publish by hand.
+
+From then on, each version tag also uploads the zip and submits it for review
+(`scripts/publish_cws.py`, Chrome Web Store API v2). The store step hasn't been run
+against a real store item yet, so watch the first run's log.
 
 ## Caveats
 - This uses Meet's private, undocumented setup. Google can change it at any time,
