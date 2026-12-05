@@ -106,6 +106,10 @@ async def test_reactions(browser):
     await ui.locator(".grid button").first.click()
     await page.wait_for_timeout(300)
     check("no text box on this build", await ui.locator(".compose").count() == 0)
+    support = ui.locator("a.support")
+    check("support link points to Buy Me a Coffee",
+          await support.get_attribute("href") == "https://buymeacoffee.com/shubhampal98"
+          and await support.get_attribute("target") == "_blank")
 
     got = await page.evaluate("window.got")
     check("reactions sent over the data channel", got == ["🦄", "🚀"], got)

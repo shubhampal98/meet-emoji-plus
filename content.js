@@ -304,6 +304,9 @@
     .empty { color: #9aa0a6; text-align: center; padding: 40px 0; font-size: 14px; }
     .foot { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border-top: 1px solid #3c4043; font-size: 11px; color: #9aa0a6; gap: 4px; min-width: 0; }
     .foot label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+    .foot-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
+    .support { color: #fdd663; text-decoration: none; white-space: nowrap; }
+    .support:hover { text-decoration: underline; }
     .foot input { accent-color: #8ab4f8; margin: 0; }
     .toast {
       position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(20px);
@@ -327,7 +330,7 @@
     <div class="tabs"></div>
     <div class="grid-wrap"></div>
     <div class="foot">
-      <span>Click an emoji to send it · <span style="color:#8ab4f8">●</span> animated in Meet</span>
+      <span class="foot-row"><span>Click an emoji to send it · <span style="color:#8ab4f8">●</span> animated in Meet</span><a class="support" href="https://buymeacoffee.com/shubhampal98" target="_blank" rel="noopener noreferrer" title="Support Meet Emoji Plus on Buy Me a Coffee">☕ Support</a></span>
       <span style="display:flex;gap:10px">
         <label title="Send as a real Meet reaction (off = send in chat)"><input type="checkbox" class="opt-react" /> As reaction</label>
         <label title="Show your own emoji on your screen (Meet doesn't show it to you)"><input type="checkbox" class="opt-burst" /> Show mine</label>
