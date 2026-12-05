@@ -114,6 +114,11 @@ From then on, each version tag also uploads the zip and submits it for review
 (`scripts/publish_cws.py`, Chrome Web Store API v2). The store step hasn't been run
 against a real store item yet, so watch the first run's log.
 
+## Support
+Meet Emoji Plus is free. If it made your calls more fun, you can
+[buy me a coffee](https://buymeacoffee.com/shubhampal98) ☕. There's also a small
+"☕ Support" link in the picker footer. It only opens the page when you click it.
+
 ## Caveats
 - This uses Meet's private, undocumented setup. Google can change it at any time,
   which would break reactions until the extension is updated.

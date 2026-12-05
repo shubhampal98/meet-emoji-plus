@@ -117,6 +117,10 @@ async def test_reactions(browser):
 
     await compose.fill("hello there")
     check("long text switches to chat", await ui.locator(".send").text_content() == "To chat")
+    support = ui.locator("a.support")
+    check("support link points to Buy Me a Coffee",
+          await support.get_attribute("href") == "https://buymeacoffee.com/shubhampal98"
+          and await support.get_attribute("target") == "_blank")
 
     got = await page.evaluate("window.got")
     check("reactions sent over the data channel", got == ["🦄", "thanks", "123", "🔥", "🎉"], got)
