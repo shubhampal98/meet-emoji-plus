@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Meet Emoji Plus",
-  "version": "2.1.4",
-  "description": "Adds a full emoji picker (1,900+ emojis, search, skin tones, recents) to Google Meet. Sends any emoji as a real Meet reaction (chat as fallback).",
+  "version": "2.1.5",
+  "description": "Send any emoji as a real Google Meet reaction, from a + button next to Meet's own reactions. Search, skin tones, recents.",
   "permissions": ["storage"],
   "icons": {
     "16": "icons/icon16.png",

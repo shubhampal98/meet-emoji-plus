@@ -11,7 +11,7 @@ ZIP="$OUT_DIR/meet-emoji-plus-$VERSION.zip"
 
 FILES=(manifest.json content.js reactions-main.js emoji-data.js icons)
 
-# Every file the manifest references must be in the package.
+# Every file the manifest references must be in the package, and store limits must hold.
 python3 - <<'EOF'
 import json, os, sys
 m = json.load(open("manifest.json"))
@@ -21,6 +21,11 @@ for cs in m.get("content_scripts", []):
 missing = [r for r in refs if not os.path.isfile(r)]
 if missing:
     sys.exit(f"manifest.json references missing files: {missing}")
+# Chrome Web Store limits (the upload is rejected otherwise)
+if len(m.get("name", "")) > 75:
+    sys.exit(f"manifest name is {len(m['name'])} characters; the store allows 75")
+if len(m.get("description", "")) > 132:
+    sys.exit(f"manifest description is {len(m['description'])} characters; the store allows 132")
 EOF
 
 rm -rf "$OUT_DIR"
