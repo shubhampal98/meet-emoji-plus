@@ -68,6 +68,7 @@ a simple float. Sending reactions is unaffected.
 | `scripts/build.sh` | Builds `dist/meet-emoji-plus-<version>.zip` for the store |
 | `scripts/publish_cws.py` | Uploads a zip to the Chrome Web Store and submits it for review |
 | `.github/workflows/` | CI and release pipelines |
+| `STORE_LISTING.md` | Everything to fill in on the Chrome Web Store dashboard |
 
 ## Tests
 ```
