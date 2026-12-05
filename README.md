@@ -16,6 +16,12 @@ To update after pulling changes, click the reload icon on the extension in
 - Open Meet's reactions bar (the smiley button in the bottom toolbar). A **+** now sits
   right after Meet's own emojis. Click it to open the picker, or press **Alt+E** anytime.
 - **Click** an emoji to send it as a reaction.
+- **Shift+click** several, then Send, to fire them one after another.
+- **Text reactions:** type up to 6 characters (e.g. "lol", "brb", "+1", "thanks")
+  in the box at the bottom and press Send. It floats up like a reaction.
+  Longer text won't fit Meet's reaction bubble, so the button switches to "To chat".
+  Others see text reactions as dark text on Meet's grey bubble; Meet picks that
+  styling and it can't be changed from here.
 - Search by name ("rocket", "fire", "heart eyes"); Enter sends the top result.
 - The ✋ button sets skin tone. Recently used emojis appear at the top.
 - A small blue dot marks emojis that **animate** in Meet; the ✨ tab lists them all.
@@ -60,7 +66,7 @@ a simple float. Sending reactions is unaffected.
 |---|---|
 | `manifest.json` | Chrome extension manifest (Manifest V3) |
 | `reactions-main.js` | Runs in Meet's page context at load; finds the `reactions` data channel and encodes/sends reaction messages |
-| `content.js` | Picker UI, + button, Meet-style local float, emoji chat fallback |
+| `content.js` | Picker UI, + button, Meet-style local float, chat fallback |
 | `emoji-data.js` | Emoji list (generated from `unicode-emoji-json`) |
 | `tests/` | Mock Meet pages and an end-to-end Playwright test suite |
 

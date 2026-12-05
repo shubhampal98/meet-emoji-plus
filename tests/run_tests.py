@@ -101,14 +101,25 @@ async def test_reactions(browser):
         check("float easing steps at 30fps", f["easing"] == f"steps({round(f['dur'] * 30 / 1000)}, jump-none)", f["easing"])
         check("float labelled 'You'", f["label"] == "You")
 
-    await ui.locator(".search").fill("rocket")
-    await page.wait_for_timeout(150)
-    await ui.locator(".grid button").first.click()
+    compose = ui.locator(".compose input")
+    await compose.fill("thanks")
+    check("6-char text counter", await ui.locator(".count").text_content() == "6/6")
+    await ui.locator(".send").click()
     await page.wait_for_timeout(300)
-    check("no text box on this build", await ui.locator(".compose").count() == 0)
+
+    await compose.fill("123")
+    await ui.locator(".send").click()
+    await page.wait_for_timeout(300)
+
+    await compose.fill("🔥🎉")
+    await ui.locator(".send").click()
+    await page.wait_for_timeout(1800)
+
+    await compose.fill("hello there")
+    check("long text switches to chat", await ui.locator(".send").text_content() == "To chat")
 
     got = await page.evaluate("window.got")
-    check("reactions sent over the data channel", got == ["🦄", "🚀"], got)
+    check("reactions sent over the data channel", got == ["🦄", "thanks", "123", "🔥", "🎉"], got)
 
     await page.wait_for_timeout(3200)
     check("floats removed after animation", await page.evaluate("document.querySelectorAll('span.lm96bb').length") == 0)

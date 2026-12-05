@@ -242,6 +242,7 @@
   const graphemes = (t) => segmenter ? [...segmenter.segment(t)].map((x) => x.segment) : [...t];
   const isEmojiGrapheme = (g) => /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(g);
   const isAllEmoji = (t) => graphemes(t).filter((g) => g.trim()).every(isEmojiGrapheme);
+  const TEXT_MAX = 6; // longest text that's still readable in a Meet reaction bubble
 
   // ---------- UI ----------
   const host = document.createElement('div');
@@ -302,7 +303,18 @@
       border-radius: 50%; background: #8ab4f8;
     }
     .empty { color: #9aa0a6; text-align: center; padding: 40px 0; font-size: 14px; }
-    .foot { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border-top: 1px solid #3c4043; font-size: 11px; color: #9aa0a6; gap: 4px; min-width: 0; }
+    .compose { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #3c4043; align-items: center; }
+    .compose input {
+      flex: 1; height: 34px; border-radius: 17px; border: 1px solid #5f6368; background: #2d2e31;
+      color: #e8eaed; padding: 0 12px; font-size: 15px; outline: none;
+    }
+    .compose input:focus { border-color: #8ab4f8; }
+    .count { font-size: 11px; color: #9aa0a6; min-width: 26px; text-align: right; }
+    .count.over { color: #f28b82; }
+    .send { height: 34px; padding: 0 14px; border-radius: 17px; border: none; background: #8ab4f8; color: #202124; font-weight: 500; cursor: pointer; font-size: 13px; }
+    .send:hover { background: #aecbfa; }
+    .foot { display: flex; flex-direction: column; align-items: flex-start; padding: 0 12px 8px; font-size: 11px; color: #9aa0a6; gap: 4px; min-width: 0; }
+    .compose input { font-family: "Google Sans", Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif; }
     .foot label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
     .foot input { accent-color: #8ab4f8; margin: 0; }
     .toast {
@@ -326,8 +338,13 @@
     <div class="tones"></div>
     <div class="tabs"></div>
     <div class="grid-wrap"></div>
+    <div class="compose">
+      <input type="text" placeholder="Text (max 6) or Shift+click emojis" aria-label="Message" />
+      <span class="count"></span>
+      <button class="send">Send</button>
+    </div>
     <div class="foot">
-      <span>Click an emoji to send it · <span style="color:#8ab4f8">●</span> animated in Meet</span>
+      <span>Click sends · Shift+click adds · <span style="color:#8ab4f8">●</span> animated in Meet</span>
       <span style="display:flex;gap:10px">
         <label title="Send as a real Meet reaction (off = send in chat)"><input type="checkbox" class="opt-react" /> As reaction</label>
         <label title="Show your own emoji on your screen (Meet doesn't show it to you)"><input type="checkbox" class="opt-burst" /> Show mine</label>
@@ -345,6 +362,9 @@
   const tonesRow = $('.tones');
   const tabs = $('.tabs');
   const gridWrap = $('.grid-wrap');
+  const composeInput = $('.compose input');
+  const countEl = $('.compose .count');
+  const sendBtn = $('.send');
   const optClose = $('.opt-close');
   const optBurst = $('.opt-burst');
   const optReact = $('.opt-react');
@@ -598,9 +618,74 @@
     if (!b) return;
     const out = b.textContent;
     addRecent(b.dataset.emoji);
+    if (e.shiftKey) {
+      composeInput.value += out;
+      updateCompose();
+      composeInput.focus({ preventScroll: true });
+      panel.scrollLeft = 0;
+      return;
+    }
     burst(out);
     if (state.asReaction) await sendReaction(out);
     else await sendToChat(out);
+  });
+
+  // What the compose box will do with its current text.
+  function composeMode() {
+    const text = composeInput.value.trim();
+    if (!text) return { kind: 'empty', text };
+    if (!state.asReaction) return { kind: 'chat', text };
+    if (isAllEmoji(text)) return { kind: 'emojis', text };
+    const len = graphemes(text).length;
+    return { kind: len <= TEXT_MAX ? 'text' : 'too-long', text, len };
+  }
+
+  function updateCompose() {
+    const m = composeMode();
+    if (m.kind === 'text' || m.kind === 'too-long') {
+      countEl.textContent = `${m.len}/${TEXT_MAX}`;
+      countEl.classList.toggle('over', m.kind === 'too-long');
+    } else {
+      countEl.textContent = '';
+      countEl.classList.remove('over');
+    }
+    sendBtn.textContent = m.kind === 'too-long' || m.kind === 'chat' ? 'To chat' : 'Send';
+    sendBtn.title = m.kind === 'too-long'
+      ? `Text reactions are readable up to ${TEXT_MAX} characters, so this goes to chat`
+      : '';
+  }
+
+  async function sendCompose() {
+    const m = composeMode();
+    if (m.kind === 'empty') return;
+    if (m.kind === 'emojis') {
+      composeInput.value = '';
+      updateCompose();
+      for (const g of graphemes(m.text).filter((x) => x.trim())) {
+        burst(g);
+        await sendReaction(g);
+        await sleep(700);
+      }
+      return;
+    }
+    if (m.kind === 'text') {
+      composeInput.value = '';
+      updateCompose();
+      burst(m.text);
+      await sendReaction(m.text);
+      return;
+    }
+    const ok = await sendToChat(m.text);
+    if (ok) {
+      burst([...m.text][0]);
+      composeInput.value = '';
+      updateCompose();
+    }
+  }
+  composeInput.addEventListener('input', updateCompose);
+  sendBtn.addEventListener('click', sendCompose);
+  composeInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); sendCompose(); }
   });
 
   let searchTimer;
@@ -619,7 +704,7 @@
   });
 
   optClose.addEventListener('change', () => { state.closeChatAfter = optClose.checked; store.set({ closeChatAfter: optClose.checked }); });
-  optReact.addEventListener('change', () => { state.asReaction = optReact.checked; store.set({ asReaction: optReact.checked }); });
+  optReact.addEventListener('change', () => { state.asReaction = optReact.checked; store.set({ asReaction: optReact.checked }); updateCompose(); });
   optBurst.addEventListener('change', () => { state.burst = optBurst.checked; store.set({ burst: optBurst.checked }); });
 
   // ---------- "+" button next to Meet's reaction bar ----------
