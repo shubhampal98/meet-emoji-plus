@@ -46,6 +46,11 @@ jobs:
           v = m.get("version", "")
           if not re.fullmatch(r"\d+(\.\d+){0,3}", v):
               sys.exit(f"invalid version: {v!r}")
+          # Chrome Web Store limits
+          if len(m.get("name", "")) > 75:
+              sys.exit(f"name is {len(m['name'])} characters; the store allows 75")
+          if len(m.get("description", "")) > 132:
+              sys.exit(f"description is {len(m['description'])} characters; the store allows 132")
           print("manifest OK, version", v)
           EOF
 

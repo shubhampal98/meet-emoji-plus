@@ -116,13 +116,16 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
   reactions up to 6 characters** with a counter, and longer text sent to chat. Do **not**
   bring these into `main` until the owner decides to roll them out; after merging
   changes into `main`, merge `main` into this branch (keep its higher version number).
-- Work on a branch and open a PR to `main`; the owner reviews and merges.
+- **Every change goes through a PR.** Never commit or push directly to `main`: work on a
+  branch, open a PR to `main`, and let the owner review and merge.
 - Bump `manifest.json` `version` for every user-visible change.
 - Release: tag `vX.Y.Z` matching the manifest → `release.yml` reruns CI, creates a GitHub
   Release with the zip, and (only if repo variable `CWS_PUBLISH` is `true`) uploads to the
   store. Secrets live in the **`chrome-web-store`** environment: `CWS_CLIENT_ID`,
   `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`.
 - The Chrome Web Store API can't create an item: the first version is uploaded by hand.
+- Store limits on `manifest.json`: `description` ≤ 132 characters, `name` ≤ 75. CI and
+  `scripts/build.sh` enforce both (an upload with a longer description is rejected).
 - OAuth for the store API comes from Google Cloud project **`meet-emoji-plus`** (OAuth client
   "GitHub Actions publisher", consent screen "Meet Emoji Plus Publisher", **In production** so
   refresh tokens don't expire after 7 days). Refresh tokens come from OAuth Playground.
