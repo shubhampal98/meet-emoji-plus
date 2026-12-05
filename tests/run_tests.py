@@ -106,6 +106,11 @@ async def test_reactions(browser):
     await ui.locator(".grid button").first.click()
     await page.wait_for_timeout(300)
     check("no text box on this build", await ui.locator(".compose").count() == 0)
+    check("no animated-emoji dots", await ui.locator(".grid button.anim").count() == 0)
+    await ui.locator(".search").fill("cat")
+    await page.wait_for_timeout(200)
+    found = await ui.locator(".grid button").evaluate_all("bs => bs.map(b => b.title)")
+    check("search matches word starts only", "cat face" in found and "identification card" not in found, len(found))
     support = ui.locator("a.support")
     check("support link points to Buy Me a Coffee",
           await support.get_attribute("href") == "https://buymeacoffee.com/shubhampal98"

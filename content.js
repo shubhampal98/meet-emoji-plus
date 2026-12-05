@@ -296,11 +296,6 @@
       border-radius: 8px; padding: 0; line-height: 1;
     }
     .grid button:hover, .grid button:focus-visible { background: #3c4043; outline: none; }
-    .grid button.anim { position: relative; }
-    .grid button.anim::after {
-      content: ''; position: absolute; top: 3px; right: 3px; width: 5px; height: 5px;
-      border-radius: 50%; background: #8ab4f8;
-    }
     .empty { color: #9aa0a6; text-align: center; padding: 40px 0; font-size: 14px; }
     .foot { display: flex; flex-direction: column; align-items: flex-start; padding: 8px 12px; border-top: 1px solid #3c4043; font-size: 11px; color: #9aa0a6; gap: 4px; min-width: 0; }
     .foot label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
@@ -330,7 +325,7 @@
     <div class="tabs"></div>
     <div class="grid-wrap"></div>
     <div class="foot">
-      <span class="foot-row"><span>Click an emoji to send it · <span style="color:#8ab4f8">●</span> animated in Meet</span><a class="support" href="https://buymeacoffee.com/shubhampal98" target="_blank" rel="noopener noreferrer" title="Support Meet Emoji Plus on Buy Me a Coffee">☕ Support</a></span>
+      <span class="foot-row"><span>Click an emoji to send it</span><a class="support" href="https://buymeacoffee.com/shubhampal98" target="_blank" rel="noopener noreferrer" title="Support Meet Emoji Plus on Buy Me a Coffee">☕ Support</a></span>
       <span style="display:flex;gap:10px">
         <label title="Send as a real Meet reaction (off = send in chat)"><input type="checkbox" class="opt-react" /> As reaction</label>
         <label title="Show your own emoji on your screen (Meet doesn't show it to you)"><input type="checkbox" class="opt-burst" /> Show mine</label>
@@ -484,7 +479,6 @@
     b.title = name;
     b.dataset.emoji = emoji;
     b.dataset.tone = supports ? '1' : '';
-    if (isAnimated(emoji)) b.classList.add('anim');
     return b;
   }
 
@@ -519,7 +513,12 @@
 
   function renderSearch(q) {
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-    const hits = index.filter((e) => words.every((w) => e[1].includes(w)));
+    // Match the start of words in the emoji's name, so "cat" finds "cat face"
+    // but not "identification card".
+    const hits = index.filter((e) => {
+      const parts = e[1].toLowerCase().split(/[\s\-:,]+/);
+      return words.every((w) => parts.some((p) => p.startsWith(w)));
+    });
     gridWrap.replaceChildren();
     if (!hits.length) {
       const empty = document.createElement('div');
