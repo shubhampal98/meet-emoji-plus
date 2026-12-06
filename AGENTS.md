@@ -125,6 +125,8 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
   store. Secrets live in the **`chrome-web-store`** environment: `CWS_CLIENT_ID`,
   `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`.
 - The Chrome Web Store API can't create an item: the first version is uploaded by hand.
+- Live on the Chrome Web Store since v2.1.5 (Dec 2026):
+  https://chromewebstore.google.com/detail/meet-emoji-plus/mhgapnbdladkacekbpgholepbkpbmajc
 - Store limits on `manifest.json`: `description` ≤ 132 characters, `name` ≤ 75. CI and
   `scripts/build.sh` enforce both (an upload with a longer description is rejected).
 - OAuth for the store API comes from Google Cloud project **`meet-emoji-plus`** (OAuth client
