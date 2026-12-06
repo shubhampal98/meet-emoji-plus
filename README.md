@@ -3,7 +3,11 @@
 Send any of 1,900+ emojis as a real Google Meet reaction, the kind that floats up
 for everyone in the call, even on a free Google account.
 
-## Install (Chrome, Edge, Brave)
+## Install
+**[Get it on the Chrome Web Store](https://chromewebstore.google.com/detail/meet-emoji-plus/mhgapnbdladkacekbpgholepbkpbmajc)**
+(works in Chrome, Edge and Brave). Refresh any open Google Meet tab after installing.
+
+### From source
 1. Clone this repo (or download it as a ZIP and unzip it).
 2. Open `chrome://extensions` and turn on **Developer mode** (top right).
 3. Click **Load unpacked** and pick the repo folder.
