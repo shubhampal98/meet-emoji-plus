@@ -20,17 +20,26 @@ To update after pulling changes, click the reload icon on the extension in
 - Open Meet's reactions bar (the smiley button in the bottom toolbar). A **+** now sits
   right after Meet's own emojis. Click it to open the picker, or press **Alt+E** anytime.
 - **Click** an emoji to send it as a reaction.
+- **Shift+click** several, then Send, to fire them one after another.
+- **Text reactions:** type up to 6 characters (e.g. "lol", "brb", "+1", "thanks")
+  in the box at the bottom and press Send, or tap a quick chip (lol, +1, gg, brb, wow,
+  nice). It floats up like a reaction.
+  Longer text won't fit Meet's reaction bubble, so the button switches to "To chat".
+  Others see text reactions as dark text on Meet's grey bubble; Meet picks that
+  styling and it can't be changed from here.
 - Search by name ("rocket", "fire", "heart eyes"); Enter sends the top result.
 - The ✋ button sets skin tone. Recently used emojis appear at the top.
-- The ✨ tab lists every emoji that **animates** in Meet.
+- The ✨ tab lists every emoji that **animates** in Meet. Hovering one plays Meet's own
+  animation for it, like Meet's built-in reactions do.
+- The picker is compact (300×384) so it covers little of a shared screen.
 
-Options at the bottom of the picker:
-- **As reaction**: on = real reaction; off = send in chat instead.
-- **Show mine**: Meet doesn't show you your own reactions sent this way, so the
+Settings, behind the ⚙ button at the bottom of the picker:
+- **Send as a real reaction**: on = real reaction; off = send in chat instead.
+- **Show my own reactions**: Meet doesn't show you your own reactions sent this way, so the
   extension plays one on your screen using Meet's own reaction layer, styles and
   animation (same keyframes, 2.2–3s random duration, 30fps steps, random position,
   "You" label). Others see Meet's real reaction.
-- **Auto-close chat**: for chat mode, closes the chat panel after sending.
+- **Close chat after sending**: for chat mode, closes the chat panel after sending.
 
 ## How it works
 Meet sends reactions over a WebRTC data channel named "reactions" with a small
@@ -64,7 +73,7 @@ a simple float. Sending reactions is unaffected.
 |---|---|
 | `manifest.json` | Chrome extension manifest (Manifest V3) |
 | `reactions-main.js` | Runs in Meet's page context at load; finds the `reactions` data channel and encodes/sends reaction messages |
-| `content.js` | Picker UI, + button, Meet-style local float, emoji chat fallback |
+| `content.js` | Picker UI, + button, Meet-style local float, chat fallback |
 | `emoji-data.js` | Emoji list (generated from `unicode-emoji-json`) |
 | `tests/` | Mock Meet pages and an end-to-end Playwright test suite |
 | `store-assets/` | Chrome Web Store icon, promo tiles and screenshots |

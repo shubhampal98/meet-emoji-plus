@@ -25,7 +25,10 @@ FEATURES
 • Search: type "party", "cat" or "fire" to find emojis instantly
 • Skin tones: pick your tone once and it's remembered
 • Recently used: your favourites are always at the top
-• Animated in Meet: a ✨ tab with the emojis Meet animates
+• Animated in Meet: a ✨ tab with the emojis Meet animates, and they play their animation when you hover them
+• Text reactions: tap a quick chip like "lol" or "gg", or type your own (up to 6 characters), and it floats up like an emoji; longer text goes to chat
+• Compact: a small picker that leaves the shared screen visible
+• Emoji combos: Shift+click several emojis, then Send to fire them one after another
 • Keyboard shortcut: press Alt+E in a call to open the picker
 • Fits right in: the + button and your reactions look and move just like Meet's own
 
@@ -81,6 +84,7 @@ No login or account in the extension is needed.
 2. Click the "Send a reaction" smiley button in the bottom toolbar.
 3. A + button appears right after Meet's emoji row. Click it (or press Alt+E) to open the emoji picker.
 4. Click any emoji: it floats up on your screen like Meet's own reactions. Other participants in the call see it as a normal Meet reaction.
+5. Type "lol" in the box at the bottom of the picker and press Send: it is sent as a text reaction. Longer text switches the button to "To chat".
 The extension only runs on meet.google.com and stores settings locally.
 ```
 

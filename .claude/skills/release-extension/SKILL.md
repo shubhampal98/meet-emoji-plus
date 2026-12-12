@@ -1,6 +1,6 @@
 ---
 name: release-extension
-description: Ship a change of Meet Emoji Plus, from branch and PR through version bump, tag, GitHub Release and the Chrome Web Store pipeline. Use when preparing a release, rolling out the held-back text reactions, or debugging the release workflow.
+description: Ship a change of Meet Emoji Plus, from branch and PR through version bump, tag, GitHub Release and the Chrome Web Store pipeline. Use when preparing a release, rolling out a held-back feature, or debugging the release workflow.
 ---
 
 # Releasing Meet Emoji Plus
@@ -16,12 +16,12 @@ description: Ship a change of Meet Emoji Plus, from branch and PR through versio
    Verify the title and body fields are filled, then click "Create pull request".
    PR bodies end with the attribution lines the environment provides.
 5. The **owner reviews and merges**. Don't merge yourself unless asked.
-6. After a merge to `main`, merge `main` into `feature/text-reactions` and keep that branch's
-   higher version (resolve the `manifest.json` conflict in its favour); rerun the tests there.
+6. If a long-running feature branch is held back from `main`, merge `main` into it after
+   each merge and keep its higher version; rerun the tests there.
 
-## 2. Rolling out the text-reactions update (only when the owner says so)
-PR `feature/text-reactions` → `main`. It adds the message box (emoji queue, text reactions up
-to 6 characters, text to chat). Double-check the footer layout and the version (≥ 2.2.0).
+## 2. Held-back features
+Text reactions were held on `feature/text-reactions` and rolled out in v2.2.0. Hold future
+features the same way only when the owner asks, and roll them out with a PR to `main`.
 
 ## 3. Tag → GitHub Release → store
 ```

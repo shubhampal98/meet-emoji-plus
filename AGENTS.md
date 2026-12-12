@@ -29,7 +29,7 @@ undocumented and can change at any time; re-verify with the `meet-internals` ski
   free accounts (verified with a second person in the call).
 - Plain text also goes through and is shown to others as **dark text on Meet's grey bubble**.
   Up to **6 characters** is readable ("thanks" was the longest readable test); longer text
-  breaks. Text reactions live only on the `feature/text-reactions` branch (see Branches).
+  breaks. The picker's message box sends text reactions up to 6 characters (since v2.2.0).
 - Your own reaction sent this way is **not** echoed back to your screen. Meet draws your own
   reactions locally on click, so the extension draws its own float (see below).
 - Meet does **not** read `button[data-emoji]` at click time (it's bound at render), so
@@ -81,6 +81,10 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
   (`sectionTop()`). This caused "tabs to the left of the selected tab don't work".
 - Meet's keyboard shortcuts would fire while typing in the picker, so key events are
   stopped at the panel.
+- The picker is compact (`PANEL_W`×`PANEL_H` = 300×384, 7-wide grid) so it covers less
+  of a shared screen. Quick text chips sit above the message box; settings are behind
+  the ⚙ (`.gear` → `.settings`). Hovering an animated emoji swaps in Meet's `512.webp`
+  animation (`notoUrl`) once it loads; `glyph(b)` reads the emoji while it shows.
 - Chat fallback finds Meet's chat by aria-labels (`Chat with everyone`, `Send a message`…),
   restores any draft, and closes chat again if it opened it ("Auto-close chat").
 
@@ -112,11 +116,9 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
 
 ## Branches and releases
 - **`main` = what ships** to the Chrome Web Store. Keep it releasable.
-- **`feature/text-reactions`** (v2.2.x) is held back on purpose for a later update: a
-  message box at the bottom of the picker with an emoji queue (Shift+click), **text
-  reactions up to 6 characters** with a counter, and longer text sent to chat. Do **not**
-  bring these into `main` until the owner decides to roll them out; after merging
-  changes into `main`, merge `main` into this branch (keep its higher version number).
+- **`feature/text-reactions`** held the message box (emoji queue with Shift+click, **text
+  reactions up to 6 characters** with a counter, longer text sent to chat) until the owner
+  rolled it out in v2.2.0. It is merged into `main` and no longer needs syncing.
 - **Every change goes through a PR.** Never commit or push directly to `main`: work on a
   branch, open a PR to `main`, and let the owner review and merge.
 - Bump `manifest.json` `version` for every user-visible change.
