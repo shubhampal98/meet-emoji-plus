@@ -123,6 +123,10 @@ async def test_reactions(browser):
     await ui.locator(".send").click()
     await page.wait_for_timeout(300)
 
+    text_float = await page.evaluate("""() => { const t = [...document.querySelectorAll('span.lm96bb .mep-text')].find(e => e.textContent === 'thanks');
+        return t ? getComputedStyle(t).backgroundColor + '|' + getComputedStyle(t).color : ''; }""")
+    check("text reaction shows dark text on a light bubble", text_float == "rgb(232, 234, 237)|rgb(32, 33, 36)", text_float)
+
     await compose.fill("123")
     await ui.locator(".send").click()
     await page.wait_for_timeout(300)

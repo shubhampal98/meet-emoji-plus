@@ -440,7 +440,13 @@
     const asText = () => {
       const t = document.createElement('span');
       t.textContent = text;
-      t.style.cssText = 'display:inline-block;white-space:nowrap;line-height:1.2;';
+      t.className = 'mep-text';
+      // Plain text gets a light bubble like the one other participants see (dark text on
+      // Meet's grey bubble); without it Meet's dark text vanishes on a dark call.
+      t.style.cssText = isAllEmoji(text)
+        ? 'display:inline-block;white-space:nowrap;line-height:1.2;'
+        : 'display:inline-block;white-space:nowrap;line-height:1.2;background:#e8eaed;color:#202124;'
+          + 'border-radius:999px;padding:.15em .55em;font-weight:500;box-shadow:0 1px 3px rgba(0,0,0,.35);';
       return t;
     };
     if (single) {
