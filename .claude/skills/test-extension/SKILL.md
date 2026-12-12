@@ -36,9 +36,8 @@ on every push and PR. All checks must pass before committing.
 
 ## Adding a test
 Use `check(name, condition, detail)` inside the relevant `test_*` coroutine. Each new
-behaviour gets a check; keep the suite under ~1 minute. Note that `feature/text-reactions`
-has extra checks for the message box (`.compose`, `.count`, text payloads); `main` asserts
-there is no `.compose`.
+behaviour gets a check; keep the suite under ~1 minute. The message box has its own
+checks (`.compose`, `.count`, text payloads).
 
 ## Visual checks
 For layout work, screenshot the picker in the mock page (clip to `.panel` bounding box) and

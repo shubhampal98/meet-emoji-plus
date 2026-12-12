@@ -337,7 +337,7 @@
     <div class="tabs"></div>
     <div class="grid-wrap"></div>
     <div class="compose">
-      <input type="text" placeholder="Text (max 6) or Shift+click emojis" aria-label="Message" />
+      <input type="text" placeholder="Type a reaction (max 6)" aria-label="Message" />
       <span class="count"></span>
       <button class="send">Send</button>
     </div>
