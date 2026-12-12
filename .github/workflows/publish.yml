@@ -1,0 +1,70 @@
+name: Publish to Chrome Web Store
+
+# Runs only when you start it: Actions > "Publish to Chrome Web Store" > Run workflow.
+# Pick a version tag that already has a GitHub Release (made by release.yml).
+# It uploads that release's zip to the store and submits it for review.
+#
+# Publish type:
+#   DEFAULT_PUBLISH  goes live as soon as Google approves it
+#   STAGED_PUBLISH   waits after approval until you click Publish in the Developer Dashboard
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag to publish, e.g. v2.2.0 (must have a GitHub Release)"
+        required: true
+        type: string
+      publish_type:
+        description: "When to go live after Google approves it"
+        required: true
+        type: choice
+        default: DEFAULT_PUBLISH
+        options:
+          - DEFAULT_PUBLISH
+          - STAGED_PUBLISH
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chrome-web-store
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Upload and submit for review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: chrome-web-store
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the release zip
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag must look like v2.2.0, got '$TAG'"
+            exit 1
+          fi
+          VERSION="${TAG#v}"
+          ZIP="meet-emoji-plus-$VERSION.zip"
+          gh release download "$TAG" --pattern "$ZIP" --dir dist \
+            || { echo "::error::No GitHub Release $TAG with $ZIP. Push the tag first and wait for the Release workflow."; exit 1; }
+          echo "ZIP=dist/$ZIP" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Upload and submit for review
+        env:
+          CWS_CLIENT_ID: ${{ secrets.CWS_CLIENT_ID }}
+          CWS_CLIENT_SECRET: ${{ secrets.CWS_CLIENT_SECRET }}
+          CWS_REFRESH_TOKEN: ${{ secrets.CWS_REFRESH_TOKEN }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          PUBLISH_TYPE: ${{ inputs.publish_type }}
+        run: python scripts/publish_cws.py "$ZIP" --publish-type "$PUBLISH_TYPE"

@@ -30,12 +30,16 @@ git tag vX.Y.Z      # must equal manifest.json "version"
 git push origin vX.Y.Z
 ```
 `.github/workflows/release.yml`: reruns CI → fails if tag ≠ manifest version → builds the zip
-(`scripts/build.sh`) → creates a GitHub Release with the zip → **Chrome Web Store** job, which
-only runs if repository variable `CWS_PUBLISH` = `true`. It uses environment
-`chrome-web-store` (secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`,
-`CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`; optional variable `CWS_PUBLISH_TYPE` =
-`STAGED_PUBLISH`). `scripts/publish_cws.py` uploads via the API v2 and submits for review.
-Pushing tags and turning on `CWS_PUBLISH` require the owner's explicit go-ahead.
+(`scripts/build.sh`) → creates a GitHub Release with the zip. It never touches the store.
+
+`.github/workflows/publish.yml` publishes, and only when started by hand: Actions >
+**Publish to Chrome Web Store** > Run workflow, with inputs `tag` (e.g. `v2.2.0`, must have a
+GitHub Release) and `publish_type` (`DEFAULT_PUBLISH` = live once approved, `STAGED_PUBLISH`
+= wait for Publish in the dashboard). It downloads that release's zip and runs
+`scripts/publish_cws.py` (API v2) in environment `chrome-web-store` (secrets
+`CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`,
+`CWS_EXTENSION_ID`). Listing text and screenshots are still edited in the dashboard.
+Pushing tags and running the publish workflow require the owner's explicit go-ahead.
 
 ## Chrome Web Store facts
 - The API can't create items; the first upload is manual in the Developer Dashboard.
