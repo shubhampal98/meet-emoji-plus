@@ -101,7 +101,7 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
 | `scripts/publish_cws.py` | Uploads a zip to the Chrome Web Store API v2 and submits for review. |
 | `scripts/store-assets/` | Renders store images and icons (one command). |
 | `store-assets/` | Store icon, promo tiles, screenshots. |
-| `.github/workflows/` | `ci.yml` (every push/PR) and `release.yml` (version tags). |
+| `.github/workflows/` | `ci.yml` (every push/PR), `release.yml` (version tags → GitHub Release) and `publish.yml` (manual: store upload). |
 | `PRIVACY.md` | Privacy policy used by the store listing and the OAuth consent screen. |
 | `STORE_LISTING.md` | All Chrome Web Store dashboard fields (description, privacy answers, test instructions). |
 
@@ -123,9 +123,10 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
   branch, open a PR to `main`, and let the owner review and merge.
 - Bump `manifest.json` `version` for every user-visible change.
 - Release: tag `vX.Y.Z` matching the manifest → `release.yml` reruns CI, creates a GitHub
-  Release with the zip, and (only if repo variable `CWS_PUBLISH` is `true`) uploads to the
-  store. Secrets live in the **`chrome-web-store`** environment: `CWS_CLIENT_ID`,
-  `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`.
+  Release with the zip. It never publishes. Publishing is a separate, manual workflow:
+  Actions > **Publish to Chrome Web Store** (`publish.yml`, `workflow_dispatch` with the tag
+  and `DEFAULT_PUBLISH`/`STAGED_PUBLISH`) uploads that release's zip. Secrets live in the
+  **`chrome-web-store`** environment: `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`.
 - The Chrome Web Store API can't create an item: the first version is uploaded by hand.
 - Live on the Chrome Web Store since v2.1.5 (Dec 2026):
   https://chromewebstore.google.com/detail/meet-emoji-plus/mhgapnbdladkacekbpgholepbkpbmajc
@@ -150,7 +151,7 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
 ## Rules for agents
 - Run `python tests/run_tests.py` before every commit; all checks must pass. Add a test for
   each behaviour change.
-- Never publish to the Chrome Web Store, set `CWS_PUBLISH`, push tags or merge PRs unless
+- Never publish to the Chrome Web Store, run the publish workflow, push tags or merge PRs unless
   the owner explicitly asks.
 - Never put real credentials in the repo, commits, logs or chat. Secrets are entered by the
   owner in GitHub's UI.

@@ -107,22 +107,21 @@ syntax check, manifest check, the Playwright test suite, then builds the extensi
 3. The workflow reruns CI, checks the tag matches the manifest, and creates a GitHub
    Release with the zip attached (`scripts/build.sh` builds it).
 
-**Chrome Web Store upload is off by default.** To turn it on:
-1. Publish the first version by hand in the
-   [Developer Dashboard](https://chrome.google.com/webstore/devconsole) (the API can't
-   create new items) and fill in the Store listing and Privacy tabs.
-2. Create OAuth credentials for the Chrome Web Store API and get a refresh token
-   ([guide](https://developer.chrome.com/docs/webstore/using-api)).
-3. In GitHub > Settings > Environments, create an environment named `chrome-web-store`
-   (optionally with yourself as required reviewer, to approve each submission) and add
-   these secrets: `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`,
-   `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID`.
-4. In Settings > Secrets and variables > Actions > Variables, add `CWS_PUBLISH` = `true`.
-   Optionally add `CWS_PUBLISH_TYPE` = `STAGED_PUBLISH` to review-then-publish by hand.
+**Publishing to the Chrome Web Store** only happens when you start it:
+1. Push the version tag and wait for the Release workflow to create the GitHub Release.
+2. In GitHub > Actions > **Publish to Chrome Web Store**, click **Run workflow**, enter the
+   tag (e.g. `v2.2.0`) and pick the publish type:
+   - `DEFAULT_PUBLISH`: goes live as soon as Google approves it.
+   - `STAGED_PUBLISH`: after approval, waits until you click Publish in the
+     [Developer Dashboard](https://chrome.google.com/webstore/devconsole).
+3. It uploads that release's zip and submits it for review (`scripts/publish_cws.py`,
+   Chrome Web Store API v2). Listing text and screenshots are still edited in the dashboard.
 
-From then on, each version tag also uploads the zip and submits it for review
-(`scripts/publish_cws.py`, Chrome Web Store API v2). The store step hasn't been run
-against a real store item yet, so watch the first run's log.
+One-time setup (already done for this repo): the first version was published by hand
+(the API can't create new items), and the `chrome-web-store` environment holds the
+secrets `CWS_CLIENT_ID`, `CWS_CLIENT_SECRET`, `CWS_REFRESH_TOKEN`, `CWS_PUBLISHER_ID` and
+`CWS_EXTENSION_ID` ([API guide](https://developer.chrome.com/docs/webstore/using-api)).
+The store step hasn't run against the real item yet, so watch the first run's log.
 
 ## Support
 Meet Emoji Plus is free. If it made your calls more fun, you can
