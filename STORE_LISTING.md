@@ -25,8 +25,9 @@ FEATURES
 • Search: type "party", "cat" or "fire" to find emojis instantly
 • Skin tones: pick your tone once and it's remembered
 • Recently used: your favourites are always at the top
-• Animated in Meet: a ✨ tab with the emojis Meet animates
-• Text reactions: type a short reaction like "lol" or "+1" (up to 6 characters) and it floats up like an emoji; longer text goes to chat
+• Animated in Meet: a ✨ tab with the emojis Meet animates, and they play their animation when you hover them
+• Text reactions: tap a quick chip like "lol" or "gg", or type your own (up to 6 characters), and it floats up like an emoji; longer text goes to chat
+• Compact: a small picker that leaves the shared screen visible
 • Emoji combos: Shift+click several emojis, then Send to fire them one after another
 • Keyboard shortcut: press Alt+E in a call to open the picker
 • Fits right in: the + button and your reactions look and move just like Meet's own

@@ -265,56 +265,65 @@
     .plus.active { background: rgba(138, 180, 248, .24); color: #8ab4f8; }
     .plus:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 1px; }
     .panel {
-      position: fixed; width: 360px; height: 460px; background: #202124; color: #e8eaed;
+      position: fixed; width: 300px; height: 384px; background: #202124; color: #e8eaed;
       border-radius: 16px; box-shadow: 0 8px 28px rgba(0,0,0,.55); display: none;
       flex-direction: column; overflow: clip; border: 1px solid #3c4043;
     }
     .panel.open { display: flex; }
-    .top { padding: 10px 10px 6px; display: flex; gap: 6px; align-items: center; }
+    .top { padding: 8px 8px 6px; display: flex; gap: 6px; align-items: center; }
     .search {
-      flex: 1; height: 36px; border-radius: 18px; border: 1px solid #5f6368; background: #2d2e31;
-      color: #e8eaed; padding: 0 14px; font-size: 14px; outline: none;
+      flex: 1; min-width: 0; height: 32px; border-radius: 16px; border: 1px solid #5f6368; background: #2d2e31;
+      color: #e8eaed; padding: 0 12px; font-size: 13px; outline: none;
     }
     .search:focus { border-color: #8ab4f8; }
-    .tone-btn { width: 36px; height: 36px; border-radius: 50%; border: none; background: #2d2e31; cursor: pointer; font-size: 18px; }
+    .tone-btn { width: 32px; height: 32px; flex: none; border-radius: 50%; border: none; background: #2d2e31; cursor: pointer; font-size: 16px; }
     .tone-btn:hover { background: #3c4043; }
-    .tones { display: none; gap: 2px; padding: 0 10px 6px; }
+    .tones { display: none; gap: 2px; padding: 0 8px 6px; }
     .tones.open { display: flex; }
-    .tones button { flex: 1; height: 32px; border: none; border-radius: 8px; background: #2d2e31; cursor: pointer; font-size: 18px; }
+    .tones button { flex: 1; height: 28px; border: none; border-radius: 8px; background: #2d2e31; cursor: pointer; font-size: 18px; }
     .tones button.sel { outline: 2px solid #8ab4f8; }
-    .tabs { display: flex; padding: 0 6px; border-bottom: 1px solid #3c4043; }
+    .tabs { display: flex; padding: 0 4px; border-bottom: 1px solid #3c4043; }
     .tabs button {
-      flex: 1; height: 34px; border: none; background: none; cursor: pointer; font-size: 17px;
+      flex: 1; height: 30px; border: none; background: none; cursor: pointer; font-size: 15px;
       border-bottom: 2px solid transparent; opacity: .6; padding: 0;
     }
     .tabs button:hover { opacity: 1; }
     .tabs button.sel { border-bottom-color: #8ab4f8; opacity: 1; }
-    .grid-wrap { flex: 1; overflow-y: auto; padding: 4px 8px 8px; scrollbar-width: thin; scrollbar-color: #5f6368 transparent; }
-    .sec-title { font-size: 12px; color: #9aa0a6; padding: 8px 4px 4px; position: sticky; top: -4px; background: #202124; z-index: 1; }
-    .grid { display: grid; grid-template-columns: repeat(8, 1fr); }
+    .grid-wrap { flex: 1; overflow-y: auto; padding: 2px 6px 6px; scrollbar-width: thin; scrollbar-color: #5f6368 transparent; }
+    .sec-title { font-size: 11px; color: #9aa0a6; padding: 6px 4px 3px; position: sticky; top: -2px; background: #202124; z-index: 1; }
+    .grid { display: grid; grid-template-columns: repeat(7, 1fr); }
     .grid button {
-      aspect-ratio: 1; border: none; background: none; cursor: pointer; font-size: 24px;
-      border-radius: 8px; padding: 0; line-height: 1;
+      aspect-ratio: 1; border: none; background: none; cursor: pointer; font-size: 22px;
+      border-radius: 8px; padding: 0; line-height: 1; display: flex; align-items: center; justify-content: center;
     }
+    .grid button img.anim { width: 30px; height: 30px; pointer-events: none; }
     .grid button:hover, .grid button:focus-visible { background: #3c4043; outline: none; }
     .empty { color: #9aa0a6; text-align: center; padding: 40px 0; font-size: 14px; }
-    .compose { display: flex; gap: 6px; padding: 8px 10px; border-top: 1px solid #3c4043; align-items: center; }
+    .chips { display: flex; gap: 5px; padding: 6px 8px 0; border-top: 1px solid #3c4043; overflow: hidden; }
+    .chip { height: 24px; padding: 0 9px; border-radius: 12px; border: 1px solid #5f6368; background: #2d2e31; color: #e8eaed; font-size: 12px; cursor: pointer; flex: none; }
+    .chip:hover, .chip:focus-visible { background: #3c4043; outline: none; }
+    .compose { display: flex; gap: 5px; padding: 6px 8px; align-items: center; }
     .compose input {
-      flex: 1; height: 34px; border-radius: 17px; border: 1px solid #5f6368; background: #2d2e31;
-      color: #e8eaed; padding: 0 12px; font-size: 15px; outline: none;
+      flex: 1; min-width: 0; height: 30px; border-radius: 15px; border: 1px solid #5f6368; background: #2d2e31;
+      color: #e8eaed; padding: 0 10px; font-size: 13px; outline: none;
     }
     .compose input:focus { border-color: #8ab4f8; }
     .count { font-size: 11px; color: #9aa0a6; min-width: 26px; text-align: right; }
     .count.over { color: #f28b82; }
-    .send { height: 34px; padding: 0 14px; border-radius: 17px; border: none; background: #8ab4f8; color: #202124; font-weight: 500; cursor: pointer; font-size: 13px; }
+    .send { height: 30px; padding: 0 12px; border-radius: 15px; border: none; background: #8ab4f8; color: #202124; font-weight: 500; cursor: pointer; font-size: 12px; flex: none; }
     .send:hover { background: #aecbfa; }
-    .foot { display: flex; flex-direction: column; align-items: flex-start; padding: 0 12px 8px; font-size: 11px; color: #9aa0a6; gap: 4px; min-width: 0; }
+    .send.idle { background: #3c4043; color: #9aa0a6; }
+    .foot { display: flex; align-items: center; padding: 0 6px 4px 10px; font-size: 11px; color: #9aa0a6; gap: 6px; min-width: 0; }
+    .foot .hint { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gear { width: 24px; height: 24px; flex: none; border-radius: 50%; border: none; background: transparent; color: #9aa0a6; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+    .gear:hover, .gear.on { background: rgba(138,180,248,.18); color: #8ab4f8; }
+    .settings { display: none; position: absolute; right: 6px; bottom: 32px; width: 220px; background: #2d2e31; border: 1px solid #5f6368; border-radius: 12px; padding: 4px 0; box-shadow: 0 6px 20px rgba(0,0,0,.5); z-index: 2; }
+    .settings.open { display: block; }
+    .settings label { display: flex; align-items: center; gap: 8px; padding: 7px 12px; font-size: 12px; color: #e8eaed; cursor: pointer; }
+    .settings input { accent-color: #8ab4f8; margin: 0; }
     .compose input { font-family: "Google Sans", Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji", sans-serif; }
-    .foot label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
-    .foot-row { display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 8px; }
     .support { color: #fdd663; text-decoration: none; white-space: nowrap; }
     .support:hover { text-decoration: underline; }
-    .foot input { accent-color: #8ab4f8; margin: 0; }
     .toast {
       position: fixed; left: 50%; bottom: 110px; transform: translateX(-50%) translateY(20px);
       background: #e8eaed; color: #202124; padding: 10px 16px; border-radius: 8px; font-size: 14px;
@@ -336,18 +345,21 @@
     <div class="tones"></div>
     <div class="tabs"></div>
     <div class="grid-wrap"></div>
+    <div class="chips"></div>
     <div class="compose">
       <input type="text" placeholder="Type a reaction (max 6)" aria-label="Message" />
       <span class="count"></span>
       <button class="send">Send</button>
     </div>
     <div class="foot">
-      <span class="foot-row"><span>Click sends · Shift+click adds</span><a class="support" href="https://buymeacoffee.com/shubhampal98" target="_blank" rel="noopener noreferrer" title="Support Meet Emoji Plus on Buy Me a Coffee">☕ Support</a></span>
-      <span style="display:flex;gap:10px">
-        <label title="Send as a real Meet reaction (off = send in chat)"><input type="checkbox" class="opt-react" /> As reaction</label>
-        <label title="Show your own emoji on your screen (Meet doesn't show it to you)"><input type="checkbox" class="opt-burst" /> Show mine</label>
-        <label title="Close chat again after sending a chat message"><input type="checkbox" class="opt-close" /> Auto-close chat</label>
-      </span>
+      <span class="hint">Click sends · Shift+click adds</span>
+      <a class="support" href="https://buymeacoffee.com/shubhampal98" target="_blank" rel="noopener noreferrer" title="Support Meet Emoji Plus on Buy Me a Coffee">☕ Support</a>
+      <button class="gear" title="Settings" aria-label="Settings" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></button>
+    </div>
+    <div class="settings" role="group" aria-label="Settings">
+      <label title="Off sends emojis to chat instead"><input type="checkbox" class="opt-react" /> Send as a real reaction</label>
+      <label title="Meet doesn't show your own reactions to you"><input type="checkbox" class="opt-burst" /> Show my own reactions</label>
+      <label title="When a message goes to chat"><input type="checkbox" class="opt-close" /> Close chat after sending</label>
     </div>
   </div>
   <div class="toast"></div>
@@ -366,6 +378,9 @@
   const optClose = $('.opt-close');
   const optBurst = $('.opt-burst');
   const optReact = $('.opt-react');
+  const chipsRow = $('.chips');
+  const gearBtn = $('.gear');
+  const settingsEl = $('.settings');
   const toastEl = $('.toast');
 
   // Keep Meet's keyboard shortcuts from firing while typing inside the picker.
@@ -618,7 +633,7 @@
   gridWrap.addEventListener('click', async (e) => {
     const b = e.target.closest('.grid button');
     if (!b) return;
-    const out = b.textContent;
+    const out = glyph(b);
     addRecent(b.dataset.emoji);
     if (e.shiftKey) {
       composeInput.value += out;
@@ -652,6 +667,7 @@
       countEl.classList.remove('over');
     }
     sendBtn.textContent = m.kind === 'too-long' || m.kind === 'chat' ? 'To chat' : 'Send';
+    sendBtn.classList.toggle('idle', m.kind === 'empty');
     sendBtn.title = m.kind === 'too-long'
       ? `Text reactions are readable up to ${TEXT_MAX} characters, so this goes to chat`
       : '';
@@ -685,6 +701,72 @@
     }
   }
   composeInput.addEventListener('input', updateCompose);
+  updateCompose(); // start greyed out while the box is empty
+
+  // Quick text chips: one tap sends a short text reaction (or a chat message when
+  // "Send as a real reaction" is off), through the same path as the box.
+  const CHIPS = ['lol', '+1', 'gg', 'brb', 'wow', 'nice'];
+  for (const label of CHIPS) {
+    const c = document.createElement('button');
+    c.className = 'chip';
+    c.textContent = label;
+    c.title = `Send "${label}"`;
+    chipsRow.appendChild(c);
+  }
+  chipsRow.addEventListener('click', (e) => {
+    const c = e.target.closest('.chip');
+    if (!c) return;
+    composeInput.value = c.textContent;
+    sendCompose();
+  });
+
+  // Settings live behind the gear so the footer stays one line.
+  function setSettingsOpen(open) {
+    settingsEl.classList.toggle('open', open);
+    gearBtn.classList.toggle('on', open);
+    gearBtn.setAttribute('aria-expanded', String(open));
+  }
+  gearBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setSettingsOpen(!settingsEl.classList.contains('open'));
+  });
+  panel.addEventListener('click', (e) => {
+    if (settingsEl.classList.contains('open') && !e.target.closest('.settings, .gear')) setSettingsOpen(false);
+  });
+
+  // Hovering an emoji plays Meet's own animation for it (the image Meet uses for its
+  // built-in reactions), when Google has one. The image replaces the glyph only once it
+  // has loaded, so a slow network never shows a blank cell.
+  let hoverBtn = null;
+  // The emoji a grid button stands for, even while its animation is showing.
+  function glyph(b) { return b.querySelector('img.anim') ? b.dataset.shown : b.textContent; }
+  function stopHover() {
+    if (!hoverBtn) return;
+    hoverBtn.querySelector('img.anim')?.remove();
+    if (!hoverBtn.firstChild) hoverBtn.textContent = hoverBtn.dataset.shown || '';
+    hoverBtn = null;
+  }
+  gridWrap.addEventListener('mouseover', (e) => {
+    const b = e.target.closest('.grid button');
+    if (b === hoverBtn) return;
+    stopHover();
+    if (!b) return;
+    const shown = b.textContent;
+    if (!isAnimated(shown)) return;
+    hoverBtn = b;
+    b.dataset.shown = shown;
+    const img = document.createElement('img');
+    img.className = 'anim';
+    img.alt = '';
+    img.addEventListener('load', () => {
+      if (hoverBtn !== b) return;
+      b.textContent = '';
+      b.appendChild(img);
+    }, { once: true });
+    img.src = notoUrl(shown);
+  });
+  gridWrap.addEventListener('mouseleave', stopHover);
+  gridWrap.addEventListener('scroll', stopHover, { passive: true });
   sendBtn.addEventListener('click', sendCompose);
   composeInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); sendCompose(); }
@@ -788,9 +870,10 @@
     return { left: w / 2, right: w / 2, top: h - 100, bottom: h - 100, width: 0, height: 0 };
   }
 
+  const PANEL_W = 300, PANEL_H = 384; // compact: covers less of a shared screen
   function placePanel() {
     const r = anchorRect();
-    const pw = 360, ph = 460, w = window.innerWidth, h = window.innerHeight;
+    const pw = PANEL_W, ph = PANEL_H, w = window.innerWidth, h = window.innerHeight;
     let top = r.top - ph - 12;
     if (top < 8) top = Math.min(r.bottom + 12, h - ph - 8);
     const left = Math.min(Math.max(8, r.left + r.width / 2 - pw / 2), w - pw - 8);

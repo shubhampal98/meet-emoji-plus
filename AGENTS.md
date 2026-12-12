@@ -81,6 +81,10 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
   (`sectionTop()`). This caused "tabs to the left of the selected tab don't work".
 - Meet's keyboard shortcuts would fire while typing in the picker, so key events are
   stopped at the panel.
+- The picker is compact (`PANEL_W`×`PANEL_H` = 300×384, 7-wide grid) so it covers less
+  of a shared screen. Quick text chips sit above the message box; settings are behind
+  the ⚙ (`.gear` → `.settings`). Hovering an animated emoji swaps in Meet's `512.webp`
+  animation (`notoUrl`) once it loads; `glyph(b)` reads the emoji while it shows.
 - Chat fallback finds Meet's chat by aria-labels (`Chat with everyone`, `Send a message`…),
   restores any draft, and closes chat again if it opened it ("Auto-close chat").
 

@@ -10,6 +10,7 @@ Reactions go over a real WebRTC data channel between two local peers, so the
 exact bytes the extension sends are checked.
 """
 import asyncio
+import base64
 import json
 import os
 import sys
@@ -23,6 +24,8 @@ TESTS = ROOT / "tests"
 STORAGE_STUB = (
     "window.chrome={storage:{local:{_d:{},get(k,cb){cb(this._d)},set(o){Object.assign(this._d,o)}}}};"
 )
+# 1x1 PNG served as Meet's animated image in the hover test.
+TINY_PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==")
 ANIMATED_LIST = json.dumps({"icons": [{"codepoint": c} for c in ["1f984", "1f525", "1f389"]]})
 
 # Two local peers joined by a "reactions" data channel; whatever arrives on either
@@ -86,9 +89,22 @@ async def test_reactions(browser):
     await ui.locator(".plus").click()
     await page.wait_for_timeout(300)
     check("+ opens the picker", await ui.locator(".panel.open").count() == 1)
+    box = await ui.locator(".panel").bounding_box()
+    check("Send starts greyed out", await ui.locator(".send.idle").count() == 1)
+    check("compact picker is 300x384", box and round(box["width"]) == 300 and round(box["height"]) == 384, box)
+    check("grid is 7 emojis wide", await ui.locator(".grid").first.evaluate(
+        "g => getComputedStyle(g).gridTemplateColumns.split(' ').length") == 7)
 
+    # Hovering an animated emoji shows Meet's animation image; clicking still sends the emoji.
+    await page.route("https://fonts.gstatic.com/**/1f984/**", lambda r: r.fulfill(
+        status=200, body=TINY_PNG, headers={"Content-Type": "image/png"}))
     await ui.locator(".search").fill("unicorn")
     await page.wait_for_timeout(150)
+    await ui.locator(".grid button").first.hover()
+    await page.wait_for_timeout(300)
+    check("hover shows Meet's animation", await ui.locator(".grid button img.anim").count() == 1)
+    src = await ui.locator(".grid button img.anim").first.get_attribute("src") if await ui.locator(".grid button img.anim").count() else ""
+    check("animation is Meet's Noto image", "/notoemoji/" in src and "/1f984/512.webp" in src, src)
     await ui.locator(".grid button").first.click()
     await page.wait_for_timeout(150)
     floats = await page.evaluate("""() => [...document.querySelectorAll('div.hcgJqc > span.lm96bb')].map(s => {
@@ -117,6 +133,21 @@ async def test_reactions(browser):
 
     await compose.fill("hello there")
     check("long text switches to chat", await ui.locator(".send").text_content() == "To chat")
+    await compose.fill("")
+    check("Send is greyed out when empty", await ui.locator(".send.idle").count() == 1)
+
+    chips = await ui.locator(".chip").evaluate_all("cs => cs.map(c => c.textContent)")
+    check("quick text chips", chips == ["lol", "+1", "gg", "brb", "wow", "nice"], chips)
+    await ui.locator(".chip", has_text="gg").click()
+    await page.wait_for_timeout(300)
+
+    check("settings hidden behind the gear", await ui.locator(".settings.open").count() == 0
+          and await ui.locator(".opt-react").is_hidden())
+    await ui.locator(".gear").click()
+    check("gear opens settings", await ui.locator(".settings.open").count() == 1
+          and await ui.locator(".opt-react").is_visible())
+    await ui.locator(".tabs button").first.click()
+    check("clicking elsewhere closes settings", await ui.locator(".settings.open").count() == 0)
     check("no animated-emoji dots", await ui.locator(".grid button.anim").count() == 0)
     await ui.locator(".search").fill("cat")
     await page.wait_for_timeout(200)
@@ -128,7 +159,7 @@ async def test_reactions(browser):
           and await support.get_attribute("target") == "_blank")
 
     got = await page.evaluate("window.got")
-    check("reactions sent over the data channel", got == ["🦄", "thanks", "123", "🔥", "🎉"], got)
+    check("reactions sent over the data channel", got == ["🦄", "thanks", "123", "🔥", "🎉", "gg"], got)
 
     await page.wait_for_timeout(3200)
     check("floats removed after animation", await page.evaluate("document.querySelectorAll('span.lm96bb').length") == 0)
