@@ -24,6 +24,9 @@ Text reactions were held on `feature/text-reactions` and rolled out in v2.2.0. H
 features the same way only when the owner asks, and roll them out with a PR to `main`.
 
 ## 3. Tag → GitHub Release → store
+Preferred: Actions > **Release** > Run workflow on `main` (`workflow_dispatch`). It tags the
+commit `v<manifest version>` itself and stops if that version already exists. Use this from
+sessions whose git proxy refuses tag pushes. Otherwise a pushed tag works too:
 ```
 git checkout main && git pull
 git tag vX.Y.Z      # must equal manifest.json "version"

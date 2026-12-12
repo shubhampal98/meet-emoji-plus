@@ -97,18 +97,17 @@ peers, so the exact bytes sent are checked. Set `CHROME_PATH` to use a specific 
 syntax check, manifest check, the Playwright test suite, then builds the extension zip
 (downloadable from the run's artifacts).
 
-**Release** (`.github/workflows/release.yml`) runs when you push a version tag:
-1. Bump `"version"` in `manifest.json`, commit, and push to `main`.
-2. Tag that commit with the same version and push the tag:
-   ```
-   git tag v2.1.1
-   git push origin v2.1.1
-   ```
-3. The workflow reruns CI, checks the tag matches the manifest, and creates a GitHub
-   Release with the zip attached (`scripts/build.sh` builds it).
+**Release** (`.github/workflows/release.yml`):
+1. Bump `"version"` in `manifest.json` in a PR and merge it to `main`.
+2. In GitHub > Actions > **Release**, click **Run workflow** on `main`. It reruns CI, tags
+   the commit `v<version>` and creates a GitHub Release with the zip attached
+   (`scripts/build.sh` builds it). It stops if that version was already released.
+
+   Pushing the tag yourself (`git tag v2.1.1 && git push origin v2.1.1`) does the same;
+   the tag must match the manifest.
 
 **Publishing to the Chrome Web Store** only happens when you start it:
-1. Push the version tag and wait for the Release workflow to create the GitHub Release.
+1. Run the Release workflow (above) and wait for the GitHub Release.
 2. In GitHub > Actions > **Publish to Chrome Web Store**, click **Run workflow**, enter the
    tag (e.g. `v2.2.0`) and pick the publish type:
    - `DEFAULT_PUBLISH`: goes live as soon as Google approves it.

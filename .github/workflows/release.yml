@@ -1,8 +1,10 @@
 name: Release
 
-# Runs when a version tag is pushed, e.g.:
-#   git tag v2.1.1 && git push origin v2.1.1
-# The tag must match "version" in manifest.json.
+# Two ways to start it:
+# - Actions > Release > Run workflow (on main): tags the commit v<manifest version> and
+#   releases it. No tag push needed.
+# - Pushing a version tag, e.g. git tag v2.1.1 && git push origin v2.1.1. The tag must
+#   match "version" in manifest.json.
 #
 # 1. Runs the full CI (tests + build).
 # 2. Creates a GitHub Release with the extension zip attached.
@@ -12,6 +14,7 @@ name: Release
 on:
   push:
     tags: ["v*.*.*"]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -40,20 +43,44 @@ jobs:
         id: build
         run: bash scripts/build.sh
 
-      - name: Check tag matches manifest version
+      - name: Work out the tag
+        id: tag
         env:
-          TAG: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
           VERSION: ${{ steps.build.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          if [[ "$TAG" != "v$VERSION" ]]; then
-            echo "::error::Tag $TAG does not match manifest.json version $VERSION (expected v$VERSION)"
-            exit 1
+          if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            if [[ "$REF_NAME" != "main" ]]; then
+              echo "::error::Run the Release workflow on main, not $REF_NAME"
+              exit 1
+            fi
+            TAG="v$VERSION"
+            if gh release view "$TAG" >/dev/null 2>&1 || git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+              echo "::error::$TAG already exists. Bump \"version\" in manifest.json for a new release."
+              exit 1
+            fi
+          else
+            TAG="$REF_NAME"
+            if [[ "$TAG" != "v$VERSION" ]]; then
+              echo "::error::Tag $TAG does not match manifest.json version $VERSION (expected v$VERSION)"
+              exit 1
+            fi
           fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          EVENT: ${{ github.event_name }}
+          TAG: ${{ steps.tag.outputs.tag }}
           ZIP: ${{ steps.build.outputs.zip }}
-        run: gh release create "$TAG" "$ZIP" --title "Meet Emoji Plus $TAG" --generate-notes --verify-tag
+        run: |
+          if [[ "$EVENT" == "workflow_dispatch" ]]; then
+            # Creates the tag on this commit as part of the release.
+            gh release create "$TAG" "$ZIP" --title "Meet Emoji Plus $TAG" --generate-notes --target "$GITHUB_SHA"
+          else
+            gh release create "$TAG" "$ZIP" --title "Meet Emoji Plus $TAG" --generate-notes --verify-tag
+          fi
 

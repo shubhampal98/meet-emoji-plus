@@ -122,7 +122,9 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
 - **Every change goes through a PR.** Never commit or push directly to `main`: work on a
   branch, open a PR to `main`, and let the owner review and merge.
 - Bump `manifest.json` `version` for every user-visible change.
-- Release: tag `vX.Y.Z` matching the manifest → `release.yml` reruns CI, creates a GitHub
+- Release: Actions > **Release** > Run workflow on `main` (tags `v<manifest version>` itself;
+  agent sessions may not be able to push tags), or push tag `vX.Y.Z` matching the manifest →
+  `release.yml` reruns CI, creates a GitHub
   Release with the zip. It never publishes. Publishing is a separate, manual workflow:
   Actions > **Publish to Chrome Web Store** (`publish.yml`, `workflow_dispatch` with the tag
   and `DEFAULT_PUBLISH`/`STAGED_PUBLISH`) uploads that release's zip. Secrets live in the
