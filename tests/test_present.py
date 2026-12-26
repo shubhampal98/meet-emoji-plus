@@ -31,10 +31,10 @@ PAGES = {
     "https://video.example/": "<title>Share me</title>" + PLAYER.format(w=640),
     "https://video.example/next": "<title>Share me</title>" + PLAYER.format(w=480),
     "https://other.example/": "<title>Other</title>" + PLAYER.format(w=900),
-    "https://embed.example/": '<title>Embed</title><iframe src="https://player.example/" width="700" height="420"></iframe>',
+    "https://embed.example/": '<title>Share me</title><iframe src="https://player.example/" width="700" height="420"></iframe>',
     "https://player.example/": PLAYER.format(w=640),
-    "https://plain.example/": "<title>Plain</title><p>No video here</p>",
-    "https://docs.google.com/": "<title>Docs</title>" + PLAYER.format(w=640),
+    "https://plain.example/": "<title>Share me</title><p>No video here</p>",
+    "https://docs.google.com/": "<title>Share me</title>" + PLAYER.format(w=640),
     MEET: """<title>Meet</title><body style="background:#111;margin:0;height:100vh">
       <button id="present">Present</button><textarea id="chat"></textarea>
       <div id="menu" role="menu" hidden><button role="menuitem">Item</button></div>
@@ -109,12 +109,12 @@ class Browser:
         await self.ctx.close()
         self.dir.cleanup()
 
-    async def open(self, url, title=None):
+    async def open(self, url):
+        # Titles are fixed in PAGES: Chrome picks the tab to share by title and may not have
+        # noticed yet if a test has just changed one. Have only one "Share me" tab open.
         page = await self.ctx.new_page()
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         await page.goto(url)
-        if title:
-            await page.evaluate("t => { document.title = t; }", title)
         return page
 
     async def present(self, meet):
@@ -270,7 +270,7 @@ async def test_controls(p):
 async def test_kinds_of_tab(p):
     print("Kinds of shared tab")
     async with Browser(p) as b:
-        embed = await b.open("https://embed.example/", "Share me")
+        embed = await b.open("https://embed.example/")
         meet = await b.open(MEET)
         await b.present(meet)
         check("player embedded from another site: bar appears", await until(bar(meet).count))
@@ -282,7 +282,7 @@ async def test_kinds_of_tab(p):
         await until(bar(meet).count, 0)
         await embed.close()
 
-        plain = await b.open("https://plain.example/", "Share me")
+        plain = await b.open("https://plain.example/")
         await b.present(meet)
         await meet.wait_for_timeout(1500)
         await meet.evaluate("keys.length = 0")
@@ -296,7 +296,7 @@ async def test_kinds_of_tab(p):
         await until(bar(meet).count, 0)
         await plain.close()
 
-        docs = await b.open("https://docs.google.com/", "Share me")
+        docs = await b.open("https://docs.google.com/")
         await docs.evaluate("navigator.mediaDevices.setCaptureHandleConfig({ handle: 'docs', permittedOrigins: ['*'] })")
         await b.present(meet)
         await meet.wait_for_timeout(1500)
@@ -348,7 +348,6 @@ async def test_local_files(p):
         async with Browser(p) as b:
             await set_file_switch(b, False)
             files = await b.open(clip.as_uri())
-            site = await b.open("https://video.example/", "Other")
             meet = await b.open(MEET)
             ask = meet.locator("#meet-emoji-plus-present .ask.show")
             await b.present(meet)
@@ -371,7 +370,8 @@ async def test_local_files(p):
             await meet.evaluate("track.stop()")
             await meet.wait_for_timeout(700)
             await files.close()
-            await site.evaluate("document.title = 'Share me'")
+            await b.open("https://video.example/")
+            await meet.bring_to_front()
             await b.present(meet)
             check("websites still work with the switch off", await until(bar(meet).count))
             check("no page errors", not b.errors, b.errors)
