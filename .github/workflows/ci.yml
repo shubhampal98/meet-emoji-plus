@@ -33,7 +33,7 @@ jobs:
 
       - name: Check JavaScript syntax
         run: |
-          for f in content.js reactions-main.js emoji-data.js; do
+          for f in *.js; do
             node --check "$f"
           done
 
@@ -61,6 +61,9 @@ jobs:
 
       - name: Run end-to-end tests
         run: python tests/run_tests.py
+
+      - name: Run presented-tab tests
+        run: python tests/test_present.py
 
   build:
     name: Build package

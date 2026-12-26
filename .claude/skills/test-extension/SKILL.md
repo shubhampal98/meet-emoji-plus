@@ -10,6 +10,10 @@ description: Run or extend the end-to-end test suite for Meet Emoji Plus (Playwr
 pip install playwright && python -m playwright install chromium
 python tests/run_tests.py            # CHROME_PATH=/path/to/chrome to pick a browser
 ```
+`python tests/test_present.py` covers the presented-tab controls. It loads the real extension
+in Chromium and really shares a tab; most tests use a copy with website access already granted,
+because a test can't click Chrome's own permission prompt.
+
 CI (`.github/workflows/ci.yml`) runs the same suite plus `node --check` and a manifest check
 on every push and PR. All checks must pass before committing.
 

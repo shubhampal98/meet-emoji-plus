@@ -1,9 +1,10 @@
 # Privacy Policy: Meet Emoji Plus
 
-_Last updated: 6 December 2026_
+_Last updated: 26 December 2026_
 
 Meet Emoji Plus is a Chrome extension that adds an emoji picker to Google Meet and
-sends the emoji you pick as a Meet reaction in your own call.
+sends the emoji you pick as a Meet reaction in your own call. If you allow it, it can also
+play, pause and seek the video in a Chrome tab you are presenting.
 
 ## What the extension collects
 
@@ -18,6 +19,10 @@ The extension saves a few settings in Chrome's local storage on your computer:
 - your chosen skin tone
 - your picker options (for example "As reaction" and "Show mine")
 - a cached list of which emojis animate in Meet
+- where you dragged the presented-video bar, and whether you closed its request for access
+
+While you present a tab, the play state, time and length of its video are kept in Chrome's
+temporary session storage so the bar can show them. They are removed when you stop presenting.
 
 This data never leaves your browser. Removing the extension deletes it.
 
@@ -34,7 +39,13 @@ This data never leaves your browser. Removing the extension deletes it.
 
 - **storage:** to save the settings listed above on your device.
 - **Access to meet.google.com:** to add the picker to Meet and send reactions in your call.
-  The extension does not run on any other website.
+- **scripting:** to run the presented-video controls described below.
+- **Access to all websites (optional):** asked only when you first present a tab, and only
+  used while you are presenting one. Your open tabs then get a temporary ID so the extension
+  can tell which one is being shared. Only in that tab does it look for a video or audio
+  player, to read its play state and time and to play, pause or seek it. It does not read
+  anything else on your pages, and nothing leaves your browser. Reactions work without this
+  access, and you can take it back at any time in `chrome://extensions`.
 
 ## Links
 

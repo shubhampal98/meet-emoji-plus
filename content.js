@@ -360,6 +360,7 @@
       <label title="Off sends emojis to chat instead"><input type="checkbox" class="opt-react" /> Send as a real reaction</label>
       <label title="Meet doesn't show your own reactions to you"><input type="checkbox" class="opt-burst" /> Show my own reactions</label>
       <label title="When a message goes to chat"><input type="checkbox" class="opt-close" /> Close chat after sending</label>
+      <label title="Left and right arrows seek 5 seconds, K plays or pauses"><input type="checkbox" class="opt-present" /> Control the video I present</label>
     </div>
   </div>
   <div class="toast"></div>
@@ -378,6 +379,7 @@
   const optClose = $('.opt-close');
   const optBurst = $('.opt-burst');
   const optReact = $('.opt-react');
+  const optPresent = $('.opt-present'); // used by present.js, which follows the stored value
   const chipsRow = $('.chips');
   const gearBtn = $('.gear');
   const settingsEl = $('.settings');
@@ -797,6 +799,8 @@
   optReact.addEventListener('change', () => { state.asReaction = optReact.checked; store.set({ asReaction: optReact.checked }); updateCompose(); });
   optBurst.addEventListener('change', () => { state.burst = optBurst.checked; store.set({ burst: optBurst.checked }); });
 
+  optPresent.addEventListener('change', () => store.set({ presentControls: optPresent.checked }));
+
   // ---------- "+" button next to Meet's reaction bar ----------
   // Meet re-renders its reaction row and deletes any element it didn't create, and the
   // row clips anything past its 9 emojis. So the + lives in the extension's own layer
@@ -891,6 +895,7 @@
   function togglePanel(force) {
     state.open = force ?? !state.open;
     panel.classList.toggle('open', state.open);
+    host.toggleAttribute('data-open', state.open); // present.js ignores its keys while this is set
     plusBtn.setAttribute('aria-expanded', String(state.open));
     plusBtn.classList.toggle('active', state.open);
     if (state.open) {
@@ -921,7 +926,7 @@
 
   // ---------- init ----------
   async function init() {
-    const saved = await store.get(['tone', 'recents', 'closeChatAfter', 'burst', 'asReaction']);
+    const saved = await store.get(['tone', 'recents', 'closeChatAfter', 'burst', 'asReaction', 'presentControls']);
     if (typeof saved.asReaction === 'boolean') state.asReaction = saved.asReaction;
     if (typeof saved.tone === 'number') state.tone = saved.tone;
     if (Array.isArray(saved.recents)) state.recents = saved.recents;
@@ -931,6 +936,7 @@
     optClose.checked = state.closeChatAfter;
     optBurst.checked = state.burst;
     optReact.checked = state.asReaction;
+    optPresent.checked = saved.presentControls !== false;
     [...tonesRow.children].forEach((c, j) => c.classList.toggle('sel', j === state.tone));
     toneBtn.textContent = TONE_SWATCH[state.tone];
 
