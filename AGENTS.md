@@ -85,6 +85,12 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
 - **Website access is optional** (`optional_host_permissions`), requested by a click in Meet.
   Never move it to `host_permissions`: Chrome would disable the extension for every existing
   user until they accept.
+- **Local files** (`file://`) need the optional `file:///*` origin *and* Chrome's "Allow access to
+  file URLs" switch, which only the user can turn on (off for store installs, on for unpacked).
+  Requesting `file:///*` while it is off makes the whole `permissions.request` fail, so it is only
+  added when `isAllowedFileSchemeAccess()` is true. Without access the tab's URL is hidden, so
+  `checkFiles()` guesses: nothing matched and some tab can't be read. Turning the switch on
+  restarts the extension, so Meet must be refreshed.
 - State is in `chrome.storage.session` (service workers get stopped); messages are handled in
   order per Meet tab (`inOrder`).
 - `track.stop()` fires no event, so the end of a share is polled; clones count as the same share.
@@ -110,7 +116,7 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
 ## Repo layout
 | Path | Purpose |
 |---|---|
-| `manifest.json` | MV3 manifest. Content scripts on `https://meet.google.com/*`: `reactions-main.js` + `present-main.js` (MAIN world, `document_start`) and `emoji-data.js` + `content.js` + `present.js` (isolated, `document_idle`). Permissions: `storage`, `scripting`; optional: all websites. |
+| `manifest.json` | MV3 manifest. Content scripts on `https://meet.google.com/*`: `reactions-main.js` + `present-main.js` (MAIN world, `document_start`) and `emoji-data.js` + `content.js` + `present.js` (isolated, `document_idle`). Permissions: `storage`, `scripting`; optional: all websites and local files. |
 | `reactions-main.js` | Finds the `reactions` channel, encodes and sends reaction messages. |
 | `content.js` | Picker UI (shadow DOM), + button, Meet-style float, chat fallback, settings in `chrome.storage.local`. |
 | `present-main.js`, `present.js`, `background.js`, `media-tab.js` | Controls for the presented tab's video (see above). |

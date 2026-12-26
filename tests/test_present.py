@@ -6,7 +6,7 @@ Tests for the presented-tab controls: the real extension in Chromium, really sha
 Playwright serves made-up pages for meet.google.com and a few video sites. Chrome's
 --auto-select-tab-capture-source-by-title flag picks the tab titled "Share me" in the share
 dialog. Chrome's own permission prompt can't be clicked by a test, so most tests run a copy
-of the extension where the optional website access is already granted.
+of the extension where the optional website and file access is already granted.
 """
 import asyncio
 import json
@@ -31,10 +31,10 @@ PAGES = {
     "https://video.example/": "<title>Share me</title>" + PLAYER.format(w=640),
     "https://video.example/next": "<title>Share me</title>" + PLAYER.format(w=480),
     "https://other.example/": "<title>Other</title>" + PLAYER.format(w=900),
-    "https://embed.example/": '<title>Embed</title><iframe src="https://player.example/" width="700" height="420"></iframe>',
+    "https://embed.example/": '<title>Share me</title><iframe src="https://player.example/" width="700" height="420"></iframe>',
     "https://player.example/": PLAYER.format(w=640),
-    "https://plain.example/": "<title>Plain</title><p>No video here</p>",
-    "https://docs.google.com/": "<title>Docs</title>" + PLAYER.format(w=640),
+    "https://plain.example/": "<title>Share me</title><p>No video here</p>",
+    "https://docs.google.com/": "<title>Share me</title>" + PLAYER.format(w=640),
     MEET: """<title>Meet</title><body style="background:#111;margin:0;height:100vh">
       <button id="present">Present</button><textarea id="chat"></textarea>
       <div id="menu" role="menu" hidden><button role="menuitem">Item</button></div>
@@ -73,8 +73,8 @@ def copy_extension(folder, granted):
         shutil.copy(ROOT / f, folder)
     shutil.copytree(ROOT / "icons", Path(folder) / "icons")
     m = json.loads((ROOT / "manifest.json").read_text())
-    if granted:
-        m["host_permissions"] = m.pop("optional_host_permissions")
+    if granted:  # True = everything, "sites" = websites but not local files
+        m["host_permissions"] = [o for o in m["optional_host_permissions"] if granted is True or o != "file:///*"]
     (Path(folder) / "manifest.json").write_text(json.dumps(m))
 
 
@@ -109,12 +109,12 @@ class Browser:
         await self.ctx.close()
         self.dir.cleanup()
 
-    async def open(self, url, title=None):
+    async def open(self, url):
+        # Titles are fixed in PAGES: Chrome picks the tab to share by title and may not have
+        # noticed yet if a test has just changed one. Have only one "Share me" tab open.
         page = await self.ctx.new_page()
         page.on("pageerror", lambda e: self.errors.append(str(e)))
         await page.goto(url)
-        if title:
-            await page.evaluate("t => { document.title = t; }", title)
         return page
 
     async def present(self, meet):
@@ -270,7 +270,7 @@ async def test_controls(p):
 async def test_kinds_of_tab(p):
     print("Kinds of shared tab")
     async with Browser(p) as b:
-        embed = await b.open("https://embed.example/", "Share me")
+        embed = await b.open("https://embed.example/")
         meet = await b.open(MEET)
         await b.present(meet)
         check("player embedded from another site: bar appears", await until(bar(meet).count))
@@ -282,7 +282,7 @@ async def test_kinds_of_tab(p):
         await until(bar(meet).count, 0)
         await embed.close()
 
-        plain = await b.open("https://plain.example/", "Share me")
+        plain = await b.open("https://plain.example/")
         await b.present(meet)
         await meet.wait_for_timeout(1500)
         await meet.evaluate("keys.length = 0")
@@ -296,13 +296,85 @@ async def test_kinds_of_tab(p):
         await until(bar(meet).count, 0)
         await plain.close()
 
-        docs = await b.open("https://docs.google.com/", "Share me")
+        docs = await b.open("https://docs.google.com/")
         await docs.evaluate("navigator.mediaDevices.setCaptureHandleConfig({ handle: 'docs', permittedOrigins: ['*'] })")
         await b.present(meet)
         await meet.wait_for_timeout(1500)
         check("Google Docs keeps its own capture handle", await meet.evaluate("track.getCaptureHandle().handle") == "docs"
               and await bar(meet).count() == 0)
         check("no page errors", not b.errors, b.errors)
+
+
+async def set_file_switch(b, on):
+    """Chrome's "Allow access to file URLs" switch (on for unpacked, off for store installs)."""
+    page = await b.ctx.new_page()
+    await page.goto("chrome://extensions")
+    await page.evaluate("""async (on) => {
+        const api = chrome.developerPrivate;
+        await api.updateProfileConfiguration({ inDeveloperMode: true });
+        const [e] = await api.getExtensionsInfo();
+        if (e.fileAccess.isActive !== on) await api.updateExtensionConfiguration({ extensionId: e.id, fileAccess: on });
+        await new Promise(r => setTimeout(r, 1000)); }""", on)
+    await page.close()
+
+
+async def test_local_files(p):
+    print("Video files opened from the computer")
+    with tempfile.TemporaryDirectory() as d:
+        clip = Path(d) / "Share me.webm"
+        clip.write_bytes(CLIP)
+
+        async with Browser(p) as b:
+            video = await b.open(clip.as_uri())
+            meet = await b.open(MEET)
+            await b.present(meet)
+            check("bar appears for a video file", await until(bar(meet).count))
+            await set_time(video, 30)
+            await meet.keyboard.press("ArrowRight")
+            check("seeks a video file", await until(lambda: time_of(video), 35), await time_of(video))
+            await meet.keyboard.press("k")
+            check("plays a video file", await until(lambda: paused(video), False))
+            check("no page errors", not b.errors, b.errors)
+
+        async with Browser(p, granted="sites") as b:
+            await b.open(clip.as_uri())
+            meet = await b.open(MEET)
+            ask = meet.locator("#meet-emoji-plus-present .ask.show")
+            await b.present(meet)
+            check("website access only: offers file access", await until(ask.count)
+                  and await ask.locator(".allow").text_content() == "Allow"
+                  and "video file" in await ask.locator(".msg").text_content())
+
+        async with Browser(p) as b:
+            await set_file_switch(b, False)
+            files = await b.open(clip.as_uri())
+            meet = await b.open(MEET)
+            ask = meet.locator("#meet-emoji-plus-present .ask.show")
+            await b.present(meet)
+            check("Chrome's file switch off: says what to turn on", await until(ask.count)
+                  and "Allow access to file URLs" in await ask.locator(".msg").text_content())
+            if OUT:
+                await meet.screenshot(path=f"{OUT}/file.png")
+            async with b.ctx.expect_page() as opened:
+                await ask.locator(".allow").click()
+            settings = await opened.value
+            check("button opens the extension's settings", await until(
+                lambda: settings.evaluate("location.href.startsWith('chrome://extensions/?id=')")), settings.url)
+            await meet.bring_to_front()
+            await ask.locator(".x").click()
+            await meet.evaluate("track.stop()")
+            await meet.wait_for_timeout(700)
+            await b.present(meet)
+            await meet.wait_for_timeout(2500)
+            check("Not now is remembered", await ask.count() == 0)
+            await meet.evaluate("track.stop()")
+            await meet.wait_for_timeout(700)
+            await files.close()
+            await b.open("https://video.example/")
+            await meet.bring_to_front()
+            await b.present(meet)
+            check("websites still work with the switch off", await until(bar(meet).count))
+            check("no page errors", not b.errors, b.errors)
 
 
 async def test_not_a_tab(p):
@@ -345,7 +417,7 @@ async def test_without_access(p):
 
 async def main():
     async with async_playwright() as p:
-        for t in (test_controls, test_kinds_of_tab, test_not_a_tab, test_without_access):
+        for t in (test_controls, test_kinds_of_tab, test_local_files, test_not_a_tab, test_without_access):
             await t(p)
     print(f"\n{'All tests passed' if not failures else str(len(failures)) + ' failed: ' + ', '.join(failures)}")
     sys.exit(1 if failures else 0)

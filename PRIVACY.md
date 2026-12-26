@@ -40,6 +40,9 @@ This data never leaves your browser. Removing the extension deletes it.
 - **storage:** to save the settings listed above on your device.
 - **Access to meet.google.com:** to add the picker to Meet and send reactions in your call.
 - **scripting:** to run the presented-video controls described below.
+- **Access to local files (optional):** the same as below, for video files from your computer
+  that you open in a Chrome tab. It only applies if you turn on "Allow access to file URLs"
+  for the extension in Chrome.
 - **Access to all websites (optional):** asked only when you first present a tab, and only
   used while you are presenting one. Your open tabs then get a temporary ID so the extension
   can tell which one is being shared. Only in that tab does it look for a video or audio

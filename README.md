@@ -42,6 +42,11 @@ Present a Chrome tab with a video, go back to the Meet tab, and control it from 
   and control the shared tab. It's optional: reactions work without it. You can take it back
   in `chrome://extensions` > Meet Emoji Plus > Details.
 
+**Video files from your computer** (tabs starting with `file://`) also work, but Chrome keeps
+them hidden from extensions until you turn on **Allow access to file URLs** in
+`chrome://extensions` > Meet Emoji Plus > Details. Refresh Meet afterwards. If you share a
+video file without it, a small bar in Meet takes you to that page.
+
 It only works for a shared **Chrome tab** (not a window or the whole screen), and not on
 Netflix or Google Docs, Sheets and Slides.
 
