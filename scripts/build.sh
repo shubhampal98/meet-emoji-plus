@@ -9,7 +9,7 @@ VERSION=$(python3 -c 'import json; print(json.load(open("manifest.json"))["versi
 OUT_DIR=dist
 ZIP="$OUT_DIR/meet-emoji-plus-$VERSION.zip"
 
-FILES=(manifest.json content.js reactions-main.js emoji-data.js icons)
+FILES=(manifest.json background.js content.js reactions-main.js present.js present-main.js media-tab.js emoji-data.js icons)
 
 # Every file the manifest references must be in the package, and store limits must hold.
 python3 - <<'EOF'
@@ -18,6 +18,7 @@ m = json.load(open("manifest.json"))
 refs = list(m.get("icons", {}).values())
 for cs in m.get("content_scripts", []):
     refs += cs.get("js", []) + cs.get("css", [])
+refs += [m["background"]["service_worker"], "media-tab.js"]  # media-tab.js is loaded by background.js
 missing = [r for r in refs if not os.path.isfile(r)]
 if missing:
     sys.exit(f"manifest.json references missing files: {missing}")

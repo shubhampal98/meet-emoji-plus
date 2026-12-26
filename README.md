@@ -33,6 +33,18 @@ To update after pulling changes, click the reload icon on the extension in
   animation for it, like Meet's built-in reactions do.
 - The picker is compact (300×384) so it covers little of a shared screen.
 
+### Control the video you are presenting
+Present a Chrome tab with a video, go back to the Meet tab, and control it from there:
+- **← / →** go 5 seconds back or forward, **K** plays or pauses.
+- A small bar has the same controls and shows the time. Drag it anywhere; it stays there.
+- The keys are left alone while you type, or while the picker or a Meet menu is open.
+- The first time, a small bar in Meet asks for access to websites, which is needed to find
+  and control the shared tab. It's optional: reactions work without it. You can take it back
+  in `chrome://extensions` > Meet Emoji Plus > Details.
+
+It only works for a shared **Chrome tab** (not a window or the whole screen), and not on
+Netflix or Google Docs, Sheets and Slides.
+
 Settings, behind the ⚙ button at the bottom of the picker:
 - **Send as a real reaction**: on = real reaction; off = send in chat instead.
 - **Show my own reactions**: Meet doesn't show you your own reactions sent this way, so the
@@ -40,6 +52,7 @@ Settings, behind the ⚙ button at the bottom of the picker:
   animation (same keyframes, 2.2–3s random duration, 30fps steps, random position,
   "You" label). Others see Meet's real reaction.
 - **Close chat after sending**: for chat mode, closes the chat panel after sending.
+- **Control the video I present**: the keys and bar described above.
 
 ## How it works
 Meet sends reactions over a WebRTC data channel named "reactions" with a small
@@ -49,6 +62,12 @@ you pick. Google's servers pass any emoji through to other participants.
 
 If the channel can't be found (e.g. the Meet tab was open before you installed
 the extension), it falls back to sending the emoji in chat, then refresh Meet.
+
+For the presented video, Chrome doesn't say which tab is being shared. So when you share one,
+the extension gives your open tabs a temporary ID (a
+[capture handle](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/setCaptureHandleConfig)),
+sees which ID turns up on Meet's side, and clears the rest. Only that tab then gets the small
+script that plays, pauses and seeks its video.
 
 ## Which emojis animate
 Meet draws each reaction from Google's Noto emoji images, at
@@ -74,6 +93,10 @@ a simple float. Sending reactions is unaffected.
 | `manifest.json` | Chrome extension manifest (Manifest V3) |
 | `reactions-main.js` | Runs in Meet's page context at load; finds the `reactions` data channel and encodes/sends reaction messages |
 | `content.js` | Picker UI, + button, Meet-style local float, chat fallback |
+| `present-main.js` | Runs in Meet's page context; notices when a Chrome tab is shared |
+| `present.js` | Bar and keys for the presented tab's video |
+| `background.js` | Finds the shared tab and passes messages between it and Meet |
+| `media-tab.js` | Runs only in the shared tab; plays, pauses and seeks its video |
 | `emoji-data.js` | Emoji list (generated from `unicode-emoji-json`) |
 | `tests/` | Mock Meet pages and an end-to-end Playwright test suite |
 | `store-assets/` | Chrome Web Store icon, promo tiles and screenshots |
@@ -86,7 +109,8 @@ a simple float. Sending reactions is unaffected.
 ## Tests
 ```
 pip install playwright && playwright install chromium
-python tests/run_tests.py
+python tests/run_tests.py       # picker and reactions
+python tests/test_present.py    # presented-tab controls, with the real extension
 ```
 The mock pages copy the parts of Meet the extension relies on (reaction bar, reaction
 layer, chat panel). Reactions go over a real WebRTC data channel between two local

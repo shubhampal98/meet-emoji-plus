@@ -29,6 +29,7 @@ FEATURES
 • Text reactions: tap a quick chip like "lol" or "gg", or type your own (up to 6 characters), and it floats up like an emoji; longer text goes to chat
 • Compact: a small picker that leaves the shared screen visible
 • Emoji combos: Shift+click several emojis, then Send to fire them one after another
+• Control the video you present: play, pause and skip a shared tab's video without leaving Meet (arrow keys, K or a small bar)
 • Keyboard shortcut: press Alt+E in a call to open the picker
 • Fits right in: the + button and your reactions look and move just like Meet's own
 
@@ -39,7 +40,7 @@ HOW TO USE
 4. Click any emoji to send it.
 
 PRIVACY
-Meet Emoji Plus collects no data. No accounts, no tracking, no analytics. Your settings (recent emojis, skin tone) are stored only in your browser. It runs only on meet.google.com.
+Meet Emoji Plus collects no data. No accounts, no tracking, no analytics. Your settings (recent emojis, skin tone) are stored only in your browser. It runs only on meet.google.com, unless you allow the optional website access used to control the video in a tab you present.
 Privacy policy: https://github.com/shubhampal98/meet-emoji-plus/blob/main/PRIVACY.md
 
 Free and open source: https://github.com/shubhampal98/meet-emoji-plus
@@ -64,9 +65,10 @@ Meet Emoji Plus is an independent project and is not affiliated with or endorsed
 ## Privacy
 | Field | Value |
 |---|---|
-| Single purpose | `Adds a full emoji picker to Google Meet and sends the chosen emoji as a Meet reaction.` |
+| Single purpose | `Adds tools to a Google Meet call: a full emoji picker that sends the chosen emoji as a Meet reaction, and playback controls for the tab being presented.` |
 | `storage` justification | `Saves the user's picker settings (recent emojis, skin tone, options) locally in the browser. Nothing is sent anywhere.` |
-| Host permission justification | `Needed to add the emoji picker to Meet's interface and send the chosen emoji as a reaction in the user's own call. The extension runs on no other site.` |
+| `scripting` justification | `Runs the play, pause and seek script in the one tab the user is presenting in Meet, after they allow the optional website access.` |
+| Host permission justification | `meet.google.com: needed to add the emoji picker and the presented-video controls to Meet and send reactions in the user's own call. All websites (optional, requested at runtime when the user presents a tab): the user can present any site, so this is needed to find the presented tab and play, pause or seek its video. Not used at any other time.` |
 | Remote code | No, I am not using remote code |
 | Data usage | No data types ticked |
 | Certifications | All three ticked |
@@ -85,7 +87,9 @@ No login or account in the extension is needed.
 3. A + button appears right after Meet's emoji row. Click it (or press Alt+E) to open the emoji picker.
 4. Click any emoji: it floats up on your screen like Meet's own reactions. Other participants in the call see it as a normal Meet reaction.
 5. Type "lol" in the box at the bottom of the picker and press Send: it is sent as a text reaction. Longer text switches the button to "To chat".
-The extension only runs on meet.google.com and stores settings locally.
+6. Open a YouTube video in another tab. In Meet, choose Present now > A tab and pick it, then go back to the Meet tab.
+7. A small bar asks to control the tab's video. Click Allow, then Allow in Chrome's prompt. The bar shows play/pause and skip buttons. The left/right arrow keys and K do the same.
+Without that optional access the extension only runs on meet.google.com. Settings are stored locally.
 ```
 
 ## Account (one-time, already done)

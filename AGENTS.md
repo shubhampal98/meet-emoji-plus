@@ -72,6 +72,25 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
   placed at `row.right + 4px` and matched to the last emoji button's size, tracked with
   `requestAnimationFrame` while the bar is visible (polled every 250 ms otherwise).
 
+### Controlling the presented tab's video (since v2.3.0, issue #14)
+- Flow: `present-main.js` (MAIN world) wraps `getDisplayMedia` → `present.js` (bar, keys) →
+  `background.js` → `media-tab.js` (injected only into the shared tab, all frames).
+- **Finding the tab:** Chrome doesn't tell extensions which tab is shared, and the track label
+  can't be mapped to a tab ID. `background.js` calls `setCaptureHandleConfig` with `mep-<tabId>`
+  in open tabs (the active tab of each window first, the rest 700 ms later); the shared one's
+  handle shows up in Meet via `track.getCaptureHandle()` / `capturehandlechange`. The others
+  are cleared. A handle of `null` later means the tab navigated or was swapped: probe again.
+- Google Docs/Sheets/Slides use capture handles themselves, so `docs.google.com` is never
+  touched; Netflix is skipped because scripted seeking breaks its player.
+- **Website access is optional** (`optional_host_permissions`), requested by a click in Meet.
+  Never move it to `host_permissions`: Chrome would disable the extension for every existing
+  user until they accept.
+- State is in `chrome.storage.session` (service workers get stopped); messages are handled in
+  order per Meet tab (`inOrder`).
+- `track.stop()` fires no event, so the end of a share is polled; clones count as the same share.
+- Keys: ←/→ and K, only while the bar is shown. `busy()` lists when they are ignored. K, not
+  Space, because Meet can use Space for push-to-talk.
+
 ### Other gotchas
 - Meet enforces **Trusted Types**: `innerHTML` throws in the page's main world. The content
   script's isolated world is exempt, but build anything added to Meet's DOM with DOM APIs
@@ -91,12 +110,13 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
 ## Repo layout
 | Path | Purpose |
 |---|---|
-| `manifest.json` | MV3 manifest. Two content scripts on `https://meet.google.com/*`: `reactions-main.js` (MAIN world, `document_start`) and `emoji-data.js` + `content.js` (isolated, `document_idle`). Only permission: `storage`. |
+| `manifest.json` | MV3 manifest. Content scripts on `https://meet.google.com/*`: `reactions-main.js` + `present-main.js` (MAIN world, `document_start`) and `emoji-data.js` + `content.js` + `present.js` (isolated, `document_idle`). Permissions: `storage`, `scripting`; optional: all websites. |
 | `reactions-main.js` | Finds the `reactions` channel, encodes and sends reaction messages. |
 | `content.js` | Picker UI (shadow DOM), + button, Meet-style float, chat fallback, settings in `chrome.storage.local`. |
+| `present-main.js`, `present.js`, `background.js`, `media-tab.js` | Controls for the presented tab's video (see above). |
 | `emoji-data.js` | Generated from npm `unicode-emoji-json` (MIT): groups of `[emoji, name, skinToneSupport]`. |
 | `icons/` | 16/48/128 extension icons (rendered by `scripts/store-assets/render.py`). |
-| `tests/` | Mock Meet pages + `run_tests.py` (Playwright end-to-end suite). |
+| `tests/` | Mock Meet pages + `run_tests.py` (Playwright end-to-end suite); `test_present.py` loads the real extension and really shares a tab. |
 | `scripts/build.sh` | Builds `dist/meet-emoji-plus-<version>.zip` (runtime files only). |
 | `scripts/publish_cws.py` | Uploads a zip to the Chrome Web Store API v2 and submits for review. |
 | `scripts/store-assets/` | Renders store images and icons (one command). |
@@ -108,6 +128,7 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
 ## Commands
 ```
 python tests/run_tests.py                 # e2e tests (pip install playwright; playwright install chromium)
+python tests/test_present.py              # presented-tab controls (SCREENSHOTS=<folder> saves pictures)
 bash scripts/build.sh                     # store zip in dist/
 python scripts/store-assets/render.py     # re-render store images + icons (needs Noto Color Emoji + Inter fonts)
 node --check content.js                   # quick syntax check
@@ -151,7 +172,7 @@ Set `CHROME_PATH` to use a specific Chromium for the Python scripts.
 - Repo is public on GitHub (`shubhampal98/meet-emoji-plus`).
 
 ## Rules for agents
-- Run `python tests/run_tests.py` before every commit; all checks must pass. Add a test for
+- Run `python tests/run_tests.py` and `python tests/test_present.py` before every commit; all checks must pass. Add a test for
   each behaviour change.
 - Never publish to the Chrome Web Store, run the publish workflow, push tags or merge PRs unless
   the owner explicitly asks.
