@@ -8,6 +8,9 @@
 'use strict';
 
 const SITES = { origins: ['http://*/*', 'https://*/*'] };
+// Video files opened from the computer. Chrome only lets us ask for this while the user has
+// "Allow access to file URLs" on; asking anyway makes the whole request fail.
+const FILES = { origins: ['file:///*'] };
 const MEET = 'https://meet.google.com';
 const PREFIX = 'mep-';
 // Google's editors use the capture handle themselves, and Netflix breaks when a script seeks.
@@ -17,6 +20,7 @@ const key = (meetTab) => `present:${meetTab}`;
 const load = async (meetTab) => (await chrome.storage.session.get(key(meetTab)))[key(meetTab)] || null;
 const save = (meetTab, s) => chrome.storage.session.set({ [key(meetTab)]: s });
 const allowed = () => chrome.permissions.contains(SITES);
+const fileSwitch = () => chrome.extension.isAllowedFileSchemeAccess();
 const tell = (tabId, msg) => chrome.tabs.sendMessage(tabId, msg, { frameId: 0 }).catch(() => {});
 
 // One change at a time per Meet tab, so overlapping messages can't undo each other.
@@ -47,7 +51,7 @@ async function setHandle(tabId, handle) {
 // capture handle. The tab on top in each window comes first: it is nearly always the one.
 async function probe(meetTab, activeOnly) {
   const tabs = (await chrome.tabs.query(activeOnly ? { active: true } : {}))
-    .filter((t) => t.id !== meetTab && !t.discarded && /^https?:/.test(t.url || '') && !SKIP.test(t.url));
+    .filter((t) => t.id !== meetTab && !t.discarded && /^(https?|file):/.test(t.url || '') && !SKIP.test(t.url));
   await Promise.all(tabs.map((t) => setHandle(t.id, PREFIX + t.id)));
   return tabs.map((t) => t.id);
 }
@@ -61,7 +65,9 @@ async function clear(ids, except) {
 
 async function onShare(meetTab, handle) {
   const s = (await load(meetTab)) || { tab: null, probed: [], frames: {} };
-  if (!(await allowed())) return tell(meetTab, { type: 'mep-present', view: 'ask' });
+  if (!(await allowed())) {
+    return tell(meetTab, { type: 'mep-present', view: 'ask', files: await fileSwitch() });
+  }
 
   const id = handle && handle.startsWith(PREFIX) ? Number(handle.slice(PREFIX.length)) : null;
   if (id) {
@@ -87,6 +93,24 @@ async function widen(meetTab) {
   if (!s || s.tab) return;
   const probed = await probe(meetTab, false);
   await save(meetTab, { ...s, probed: [...new Set([...s.probed, ...probed])] });
+  setTimeout(() => inOrder(meetTab, () => checkFiles(meetTab)), 700);
+}
+
+// Still no match. Without file access Chrome hides local files from us, so if there is a tab
+// we can't see that isn't one of Chrome's own pages, a video file is probably being shared.
+async function checkFiles(meetTab) {
+  const s = await load(meetTab);
+  if (!s || s.tab || await chrome.permissions.contains(FILES)) return;
+  for (const t of await chrome.tabs.query({})) {
+    if (t.url || t.discarded) continue;
+    try {
+      await chrome.scripting.executeScript({ target: { tabId: t.id }, func: () => {} });
+    } catch (e) {
+      if (!/must request permission/.test(e.message)) continue; // chrome:// pages, the store…
+      await tell(meetTab, { type: 'mep-present', view: 'file', files: await fileSwitch() });
+      return;
+    }
+  }
 }
 
 async function onStop(meetTab) {
@@ -143,10 +167,12 @@ chrome.runtime.onMessage.addListener((m, sender, reply) => {
   if (!(sender.url || '').startsWith(`${MEET}/`)) return undefined;
   if (m.type === 'mep-allow') {
     // Must be called straight away: Chrome only allows it as part of the user's click.
-    chrome.permissions.request(SITES).then((ok) => reply({ ok }), () => reply({ ok: false }));
+    const origins = m.files ? [...SITES.origins, ...FILES.origins] : SITES.origins;
+    chrome.permissions.request({ origins }).then((ok) => reply({ ok }), () => reply({ ok: false }));
     return true;
   }
-  if (m.type === 'mep-share') inOrder(tabId, () => onShare(tabId, m.handle));
+  if (m.type === 'mep-settings') chrome.tabs.create({ url: `chrome://extensions/?id=${chrome.runtime.id}` });
+  else if (m.type === 'mep-share') inOrder(tabId, () => onShare(tabId, m.handle));
   else if (m.type === 'mep-share-stop') inOrder(tabId, () => onStop(tabId));
   else if (m.type === 'mep-cmd') onCommand(tabId, m.cmd);
   else if (m.type === 'mep-rescan') {

@@ -6,7 +6,7 @@ Tests for the presented-tab controls: the real extension in Chromium, really sha
 Playwright serves made-up pages for meet.google.com and a few video sites. Chrome's
 --auto-select-tab-capture-source-by-title flag picks the tab titled "Share me" in the share
 dialog. Chrome's own permission prompt can't be clicked by a test, so most tests run a copy
-of the extension where the optional website access is already granted.
+of the extension where the optional website and file access is already granted.
 """
 import asyncio
 import json
@@ -73,8 +73,8 @@ def copy_extension(folder, granted):
         shutil.copy(ROOT / f, folder)
     shutil.copytree(ROOT / "icons", Path(folder) / "icons")
     m = json.loads((ROOT / "manifest.json").read_text())
-    if granted:
-        m["host_permissions"] = m.pop("optional_host_permissions")
+    if granted:  # True = everything, "sites" = websites but not local files
+        m["host_permissions"] = [o for o in m["optional_host_permissions"] if granted is True or o != "file:///*"]
     (Path(folder) / "manifest.json").write_text(json.dumps(m))
 
 
@@ -305,6 +305,78 @@ async def test_kinds_of_tab(p):
         check("no page errors", not b.errors, b.errors)
 
 
+async def set_file_switch(b, on):
+    """Chrome's "Allow access to file URLs" switch (on for unpacked, off for store installs)."""
+    page = await b.ctx.new_page()
+    await page.goto("chrome://extensions")
+    await page.evaluate("""async (on) => {
+        const api = chrome.developerPrivate;
+        await api.updateProfileConfiguration({ inDeveloperMode: true });
+        const [e] = await api.getExtensionsInfo();
+        if (e.fileAccess.isActive !== on) await api.updateExtensionConfiguration({ extensionId: e.id, fileAccess: on });
+        await new Promise(r => setTimeout(r, 1000)); }""", on)
+    await page.close()
+
+
+async def test_local_files(p):
+    print("Video files opened from the computer")
+    with tempfile.TemporaryDirectory() as d:
+        clip = Path(d) / "Share me.webm"
+        clip.write_bytes(CLIP)
+
+        async with Browser(p) as b:
+            video = await b.open(clip.as_uri())
+            meet = await b.open(MEET)
+            await b.present(meet)
+            check("bar appears for a video file", await until(bar(meet).count))
+            await set_time(video, 30)
+            await meet.keyboard.press("ArrowRight")
+            check("seeks a video file", await until(lambda: time_of(video), 35), await time_of(video))
+            await meet.keyboard.press("k")
+            check("plays a video file", await until(lambda: paused(video), False))
+            check("no page errors", not b.errors, b.errors)
+
+        async with Browser(p, granted="sites") as b:
+            await b.open(clip.as_uri())
+            meet = await b.open(MEET)
+            ask = meet.locator("#meet-emoji-plus-present .ask.show")
+            await b.present(meet)
+            check("website access only: offers file access", await until(ask.count)
+                  and await ask.locator(".allow").text_content() == "Allow"
+                  and "video file" in await ask.locator(".msg").text_content())
+
+        async with Browser(p) as b:
+            await set_file_switch(b, False)
+            files = await b.open(clip.as_uri())
+            site = await b.open("https://video.example/", "Other")
+            meet = await b.open(MEET)
+            ask = meet.locator("#meet-emoji-plus-present .ask.show")
+            await b.present(meet)
+            check("Chrome's file switch off: says what to turn on", await until(ask.count)
+                  and "Allow access to file URLs" in await ask.locator(".msg").text_content())
+            if OUT:
+                await meet.screenshot(path=f"{OUT}/file.png")
+            async with b.ctx.expect_page() as opened:
+                await ask.locator(".allow").click()
+            settings = await opened.value
+            check("button opens the extension's settings", await until(
+                lambda: settings.evaluate("location.href.startsWith('chrome://extensions/?id=')")), settings.url)
+            await meet.bring_to_front()
+            await ask.locator(".x").click()
+            await meet.evaluate("track.stop()")
+            await meet.wait_for_timeout(700)
+            await b.present(meet)
+            await meet.wait_for_timeout(2500)
+            check("Not now is remembered", await ask.count() == 0)
+            await meet.evaluate("track.stop()")
+            await meet.wait_for_timeout(700)
+            await files.close()
+            await site.evaluate("document.title = 'Share me'")
+            await b.present(meet)
+            check("websites still work with the switch off", await until(bar(meet).count))
+            check("no page errors", not b.errors, b.errors)
+
+
 async def test_not_a_tab(p):
     print("Sharing a window or screen")
     async with Browser(p) as b:
@@ -345,7 +417,7 @@ async def test_without_access(p):
 
 async def main():
     async with async_playwright() as p:
-        for t in (test_controls, test_kinds_of_tab, test_not_a_tab, test_without_access):
+        for t in (test_controls, test_kinds_of_tab, test_local_files, test_not_a_tab, test_without_access):
             await t(p)
     print(f"\n{'All tests passed' if not failures else str(len(failures)) + ' failed: ' + ', '.join(failures)}")
     sys.exit(1 if failures else 0)

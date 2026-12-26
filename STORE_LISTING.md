@@ -68,7 +68,7 @@ Meet Emoji Plus is an independent project and is not affiliated with or endorsed
 | Single purpose | `Adds tools to a Google Meet call: a full emoji picker that sends the chosen emoji as a Meet reaction, and playback controls for the tab being presented.` |
 | `storage` justification | `Saves the user's picker settings (recent emojis, skin tone, options) locally in the browser. Nothing is sent anywhere.` |
 | `scripting` justification | `Runs the play, pause and seek script in the one tab the user is presenting in Meet, after they allow the optional website access.` |
-| Host permission justification | `meet.google.com: needed to add the emoji picker and the presented-video controls to Meet and send reactions in the user's own call. All websites (optional, requested at runtime when the user presents a tab): the user can present any site, so this is needed to find the presented tab and play, pause or seek its video. Not used at any other time.` |
+| Host permission justification | `meet.google.com: needed to add the emoji picker and the presented-video controls to Meet and send reactions in the user's own call. All websites (optional, requested at runtime when the user presents a tab): the user can present any site, so this is needed to find the presented tab and play, pause or seek its video. file:///* (optional) does the same for local video files, only if the user turns on file access in Chrome. Not used at any other time.` |
 | Remote code | No, I am not using remote code |
 | Data usage | No data types ticked |
 | Certifications | All three ticked |

@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
   "name": "Meet Emoji Plus",
-  "version": "2.3.0",
+  "version": "2.3.1",
   "description": "Send any emoji as a real Google Meet reaction, from a + button next to Meet's own reactions. Search, skin tones, recents.",
   "permissions": ["storage", "scripting"],
-  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "optional_host_permissions": ["http://*/*", "https://*/*", "file:///*"],
   "background": {
     "service_worker": "background.js"
   },

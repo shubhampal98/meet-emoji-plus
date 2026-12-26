@@ -10,10 +10,12 @@
   const state = {
     sharing: false,   // a Chrome tab is being shared from this Meet tab
     handle: null,     // last capture handle seen for it
-    view: 'none',     // 'none' | 'ask' (needs website access) | 'media'
+    view: 'none',     // 'none' | 'ask' (needs website access) | 'file' (needs file access) | 'media'
+    files: false,     // Chrome's "Allow access to file URLs" switch is on
     media: null,
     on: true,         // the switch in the picker's settings
     asked: false,     // the user closed the request for website access
+    askedFile: false, // the user closed the request for file access
     pos: null,        // where the bar was dragged to, as fractions of the free space
   };
 
@@ -55,23 +57,39 @@
     <span class="time"></span>
   </div>
   <div class="ask" role="group" aria-label="Presented video controls">
-    <span>Control this tab’s video from Meet?</span>
-    <button class="allow" title="Chrome will ask for access to websites, so the shared tab can be found and controlled">Allow</button>
+    <span class="msg"></span>
+    <button class="allow"></button>
     <button class="x" title="Not now" aria-label="Not now">${icon('M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z')}</button>
   </div>`;
   const $ = (s) => root.querySelector(s);
-  const bar = $('.bar'), ask = $('.ask'), toggleBtn = $('.toggle'), timeEl = $('.time');
+  const bar = $('.bar'), ask = $('.ask'), toggleBtn = $('.toggle'), allowBtn = $('.allow'), timeEl = $('.time');
 
   const clock = (s) => {
     const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, '0');
     return h ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`;
   };
 
+  const ACCESS = 'Chrome will ask for access to websites, so the shared tab can be found and controlled';
+  const ASK = {
+    site: ['Control this tab’s video from Meet?', 'Allow', ACCESS],
+    file: ['Control this video file from Meet?', 'Allow', 'Lets the extension control video files you open in Chrome'],
+    // Only the user can turn this on, and Chrome restarts the extension when they do.
+    setup: ['For video files, turn on “Allow access to file URLs”, then refresh Meet', 'Open settings',
+      'Opens this extension’s page in Chrome’s settings'],
+  };
+
   const controlling = () => state.on && state.sharing && state.view === 'media' && !!state.media;
 
   function render() {
     bar.classList.toggle('show', controlling());
-    ask.classList.toggle('show', state.on && state.sharing && state.view === 'ask' && !state.asked);
+    const asking = (state.view === 'ask' && !state.asked) || (state.view === 'file' && !state.askedFile);
+    ask.classList.toggle('show', state.on && state.sharing && asking);
+    if (asking) {
+      const [msg, label, title] = ASK[state.view === 'ask' ? 'site' : state.files ? 'file' : 'setup'];
+      $('.msg').textContent = msg;
+      allowBtn.textContent = label;
+      allowBtn.title = title;
+    }
     if (controlling()) {
       const { playing, time, duration } = state.media;
       toggleBtn.querySelector('path').setAttribute('d', playing ? PAUSE : PLAY);
@@ -148,13 +166,15 @@
   toggleBtn.addEventListener('click', () => command('toggle'));
   $('.forward').addEventListener('click', () => command('forward'));
 
-  $('.allow').addEventListener('click', async () => {
-    const r = await send({ type: 'mep-allow' });
+  allowBtn.addEventListener('click', async () => {
+    if (state.view === 'file' && !state.files) { send({ type: 'mep-settings' }); return; }
+    const r = await send({ type: 'mep-allow', files: state.files });
     if (r && r.ok && state.sharing) send({ type: 'mep-share', handle: state.handle });
   });
   $('.x').addEventListener('click', () => {
-    state.asked = true;
-    try { chrome.storage.local.set({ presentAsked: true }); } catch { /* ignore */ }
+    const file = state.view === 'file';
+    state[file ? 'askedFile' : 'asked'] = true;
+    try { chrome.storage.local.set({ [file ? 'presentAskedFile' : 'presentAsked']: true }); } catch { /* ignore */ }
     render();
   });
 
@@ -203,6 +223,7 @@
     if (!m || m.type !== 'mep-present' || !state.sharing) return;
     state.view = m.view;
     state.media = m.media || null;
+    if ('files' in m) state.files = m.files;
     render();
   });
 
@@ -218,16 +239,17 @@
     state.on = on;
     if (!on) { state.view = 'none'; state.media = null; send({ type: 'mep-share-stop' }); }
     // Switching it back on is a clear "yes", so offer the access again if it is missing.
-    else { state.asked = false; if (state.sharing) send({ type: 'mep-share', handle: null }); }
+    else { state.asked = state.askedFile = false; if (state.sharing) send({ type: 'mep-share', handle: null }); }
     render();
   }
   chrome.storage.onChanged.addListener((c, area) => {
     if (area === 'local' && c.presentControls) setOn(c.presentControls.newValue !== false);
   });
 
-  chrome.storage.local.get(['presentControls', 'presentPos', 'presentAsked'], (v) => {
+  chrome.storage.local.get(['presentControls', 'presentPos', 'presentAsked', 'presentAskedFile'], (v) => {
     if (v.presentPos) state.pos = v.presentPos;
     state.asked = !!v.presentAsked;
+    state.askedFile = !!v.presentAskedFile;
     state.on = v.presentControls !== false;
     if (!state.on && state.sharing) send({ type: 'mep-share-stop' });
     render();
