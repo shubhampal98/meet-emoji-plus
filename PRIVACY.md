@@ -46,7 +46,8 @@ This data never leaves your browser. Removing the extension deletes it.
 - **Access to all websites (optional):** asked only when you first present a tab, and only
   used while you are presenting one. Your open tabs then get a temporary ID so the extension
   can tell which one is being shared. Only in that tab does it look for a video or audio
-  player, to read its play state and time and to play, pause or seek it. It does not read
+  player, to read its play state and time and to play, pause or seek it, and for the site's own
+  skip button (such as Skip Intro), to show its label in Meet and press it when you ask. It does not read
   anything else on your pages, and nothing leaves your browser. Reactions work without this
   access, and you can take it back at any time in `chrome://extensions`.
 

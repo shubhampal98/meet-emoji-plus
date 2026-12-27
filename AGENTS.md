@@ -81,7 +81,14 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
   handle shows up in Meet via `track.getCaptureHandle()` / `capturehandlechange`. The others
   are cleared. A handle of `null` later means the tab navigated or was swapped: probe again.
 - Google Docs/Sheets/Slides use capture handles themselves, so `docs.google.com` is never
-  touched; Netflix is skipped because scripted seeking breaks its player.
+  touched.
+- **Netflix:** scripted seeking breaks its player, so `CAN_SEEK` is false there: no seek buttons,
+  and the arrows go to Meet. Play/pause and its own buttons are fine.
+- **Skip button (S, since v2.4.0):** `findSkip()` in `media-tab.js` looks for the site's own button.
+  `KNOWN` has Netflix (`data-uia`) and YouTube (`ytp-…`) selectors, which work in any language;
+  other sites are matched by exact English text on a visible button on top of the video. "Next
+  Episode" by text only counts in the last 15%, because some players always show it. It only ever
+  presses a button on the user's key press or click, never by itself.
 - **Website access is optional** (`optional_host_permissions`), requested by a click in Meet.
   Never move it to `host_permissions`: Chrome would disable the extension for every existing
   user until they accept.
@@ -94,7 +101,8 @@ If no channel is found, the emoji is sent in **chat** instead (with a toast).
 - State is in `chrome.storage.session` (service workers get stopped); messages are handled in
   order per Meet tab (`inOrder`).
 - `track.stop()` fires no event, so the end of a share is polled; clones count as the same share.
-- Keys: ←/→ and K, only while the bar is shown. `busy()` lists when they are ignored. K, not
+- Keys: ←/→, K and S, only while the bar is shown and there is something to do (S needs a skip
+  button on screen). `busy()` lists when they are ignored. K, not
   Space, because Meet can use Space for push-to-talk.
 
 ### Other gotchas

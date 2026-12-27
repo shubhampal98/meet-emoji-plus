@@ -360,7 +360,7 @@
       <label title="Off sends emojis to chat instead"><input type="checkbox" class="opt-react" /> Send as a real reaction</label>
       <label title="Meet doesn't show your own reactions to you"><input type="checkbox" class="opt-burst" /> Show my own reactions</label>
       <label title="When a message goes to chat"><input type="checkbox" class="opt-close" /> Close chat after sending</label>
-      <label title="Left and right arrows seek 5 seconds, K plays or pauses"><input type="checkbox" class="opt-present" /> Control the video I present</label>
+      <label title="Left and right arrows seek 5 seconds, K plays or pauses, S presses the site's Skip button"><input type="checkbox" class="opt-present" /> Control the video I present</label>
     </div>
   </div>
   <div class="toast"></div>
