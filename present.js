@@ -1,6 +1,7 @@
 /* Meet Emoji Plus — controls for the video in the tab you are presenting (Meet side).
  * Shows a small draggable bar while a shared Chrome tab has a video, and handles
- * the keys: left/right arrow = 5 seconds back/forward, K = play or pause.
+ * the keys: left/right arrow = 5 seconds back/forward, K = play or pause,
+ * S = press the site's own "Skip Intro" kind of button while it is on screen.
  * background.js finds the shared tab; media-tab.js controls the video in it. */
 (() => {
   'use strict';
@@ -45,6 +46,9 @@
     .bar button:hover, .x:hover { background: rgba(232,234,237,.12); }
     button:focus-visible { outline: 2px solid #8ab4f8; outline-offset: 1px; }
     .grip { width: 14px; height: 20px; color: #9aa0a6; margin: 0 2px 0 6px; flex: none; }
+    .bar .skip { width: auto; height: 30px; padding: 0 14px; margin-left: 10px; border-radius: 15px; background: #8ab4f8; color: #202124; font-weight: 500; font-size: 13px; }
+    .bar .skip:hover { background: #aecbfa; }
+    [hidden] { display: none !important; }
     .time { margin-left: 6px; font-variant-numeric: tabular-nums; color: #bdc1c6; }
     .allow { height: 30px; padding: 0 14px; border-radius: 15px; background: #8ab4f8; color: #202124; font-weight: 500; font-size: 13px; }
     .allow:hover { background: #aecbfa; }
@@ -55,6 +59,7 @@
     <button class="toggle">${icon(PLAY)}</button>
     <button class="forward" title="Forward 5 seconds (→)" aria-label="Forward 5 seconds">${icon('m4 18 8.5-6L4 6zm9-12v12l8.5-6z')}</button>
     <span class="time"></span>
+    <button class="skip" hidden></button>
   </div>
   <div class="ask" role="group" aria-label="Presented video controls">
     <span class="msg"></span>
@@ -62,7 +67,7 @@
     <button class="x" title="Not now" aria-label="Not now">${icon('M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z')}</button>
   </div>`;
   const $ = (s) => root.querySelector(s);
-  const bar = $('.bar'), ask = $('.ask'), toggleBtn = $('.toggle'), allowBtn = $('.allow'), timeEl = $('.time');
+  const bar = $('.bar'), ask = $('.ask'), toggleBtn = $('.toggle'), allowBtn = $('.allow'), skipBtn = $('.skip'), timeEl = $('.time');
 
   const clock = (s) => {
     const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, sec = String(s % 60).padStart(2, '0');
@@ -91,11 +96,14 @@
       allowBtn.title = title;
     }
     if (controlling()) {
-      const { playing, time, duration } = state.media;
+      const { playing, time, duration, seek, skip } = state.media;
       toggleBtn.querySelector('path').setAttribute('d', playing ? PAUSE : PLAY);
       toggleBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
       toggleBtn.title = playing ? 'Pause (K)' : 'Play (K)';
       timeEl.textContent = duration ? `${clock(time)} / ${clock(duration)}` : 'Live';
+      $('.back').hidden = $('.forward').hidden = !seek;
+      skipBtn.hidden = !skip;
+      skipBtn.textContent = skip ? `${skip} (S)` : '';
     }
     place();
   }
@@ -165,6 +173,7 @@
   $('.back').addEventListener('click', () => command('back'));
   toggleBtn.addEventListener('click', () => command('toggle'));
   $('.forward').addEventListener('click', () => command('forward'));
+  skipBtn.addEventListener('click', () => command('skip'));
 
   allowBtn.addEventListener('click', async () => {
     if (state.view === 'file' && !state.files) { send({ type: 'mep-settings' }); return; }
@@ -193,14 +202,15 @@
       .some((m) => m.checkVisibility({ visibilityProperty: true, opacityProperty: true }));
   }
 
-  const KEYS = { ArrowLeft: 'back', ArrowRight: 'forward', k: 'toggle', K: 'toggle' };
+  const KEYS = { ArrowLeft: 'back', ArrowRight: 'forward', k: 'toggle', K: 'toggle', s: 'skip', S: 'skip' };
   window.addEventListener('keydown', (e) => {
     const cmd = KEYS[e.key];
     if (!cmd || !controlling() || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || e.isComposing) return;
+    if (cmd === 'skip' ? !state.media.skip : cmd !== 'toggle' && !state.media.seek) return; // nothing to do: Meet gets the key
     if (busy(e)) return;
     e.preventDefault();
     e.stopImmediatePropagation();
-    if (cmd === 'toggle' && e.repeat) return; // holding K shouldn't flicker
+    if ((cmd === 'toggle' || cmd === 'skip') && e.repeat) return; // holding K or S counts once
     command(cmd);
   }, true);
 

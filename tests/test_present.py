@@ -35,6 +35,19 @@ PAGES = {
     "https://player.example/": PLAYER.format(w=640),
     "https://plain.example/": "<title>Share me</title><p>No video here</p>",
     "https://docs.google.com/": "<title>Share me</title>" + PLAYER.format(w=640),
+    # A Netflix-like player in German, with its always-present "next episode" control.
+    "https://www.netflix.com/watch/1": "<title>Share me</title>" + PLAYER.format(w=640) + """
+      <button id="next" aria-label="Next Episode" onclick="hits.push('next')" style="position:absolute;left:20px;top:20px">&gt;</button>
+      <button id="skip" data-uia="player-skip-intro" onclick="hits.push('intro'); this.remove()"
+        style="position:absolute;left:400px;top:250px">Intro überspringen</button><script>hits = []</script>""",
+    # Any other site: only the button's text gives it away.
+    "https://show.example/": "<title>Share me</title>" + PLAYER.format(w=640) + """
+      <a href="#x" style="position:absolute;left:20px;top:20px">Skip to content</a>
+      <button style="position:absolute;left:900px;top:20px" onclick="hits.push('outside')">Skip Intro</button>
+      <div id="recap" role="button" hidden style="position:absolute;left:400px;top:250px"
+        onclick="hits.push('recap'); this.hidden = true">Skip Recap</div>
+      <button id="next" onclick="hits.push('next')" style="position:absolute;left:400px;top:200px">Next Episode</button>
+      <script>hits = []</script>""",
     MEET: """<title>Meet</title><body style="background:#111;margin:0;height:100vh">
       <button id="present">Present</button><textarea id="chat"></textarea>
       <div id="menu" role="menu" hidden><button role="menuitem">Item</button></div>
@@ -305,6 +318,64 @@ async def test_kinds_of_tab(p):
         check("no page errors", not b.errors, b.errors)
 
 
+async def test_skip(p):
+    print("The site's own skip button")
+    async with Browser(p) as b:
+        meet = await b.open(MEET)
+        ui = meet.locator("#meet-emoji-plus-present")
+        skip = ui.locator(".skip:visible")
+        hits = lambda page: page.evaluate("hits.join()")
+
+        netflix = await b.open("https://www.netflix.com/watch/1")
+        await b.present(meet)
+        check("Netflix: bar offers the site's button, in its language", await until(skip.count)
+              and await skip.text_content() == "Intro überspringen (S)")
+        if OUT:
+            await meet.screenshot(path=f"{OUT}/skip.png")
+        check("Netflix: no seek buttons", await ui.locator(".back:visible, .forward:visible").count() == 0)
+        await set_time(netflix, 30)
+        await meet.evaluate("keys.length = 0")
+        await meet.keyboard.press("ArrowRight")
+        await meet.wait_for_timeout(300)
+        check("Netflix: arrows go to Meet, the video is not moved", await time_of(netflix) == 30
+              and await meet.evaluate("keys") == ["ArrowRight"])
+        await meet.click("#chat")
+        await meet.keyboard.type("s")
+        await meet.wait_for_timeout(300)
+        check("S is ignored while typing", await hits(netflix) == "" and await meet.evaluate("chat.value") == "s")
+        await meet.evaluate("chat.blur(); keys.length = 0")
+        await meet.keyboard.press("s")
+        check("Netflix: S skips the intro", await until(lambda: hits(netflix), "intro"), await hits(netflix))
+        check("Meet doesn't also react to S", await meet.evaluate("keys") == [])
+        check("the button leaves the bar", await until(skip.count, 0))
+        await meet.keyboard.press("s")
+        await meet.wait_for_timeout(300)
+        check("no skip button: S goes to Meet", await meet.evaluate("keys") == ["s"] and await hits(netflix) == "intro")
+        await meet.keyboard.press("k")
+        check("Netflix: K plays", await until(lambda: paused(netflix), False))
+        await meet.evaluate("track.stop()")
+        await until(bar(meet).count, 0)
+        await netflix.close()
+
+        show = await b.open("https://show.example/")
+        await show.wait_for_function("v.readyState > 1")
+        await set_time(show, 5)
+        await b.present(meet)
+        await until(bar(meet).count)
+        await meet.wait_for_timeout(700)
+        check("other links and buttons are not mistaken for it", await skip.count() == 0)
+        await show.evaluate("recap.hidden = false")
+        check("other sites: found by its text", await until(skip.count) and await skip.text_content() == "Skip Recap (S)")
+        await skip.click()
+        check("the bar's button works too", await until(lambda: hits(show), "recap"), await hits(show))
+        check("Next Episode is not offered early", await until(skip.count, 0))
+        await set_time(show, 55)
+        check("Next Episode is offered at the end", await until(skip.count) and await skip.text_content() == "Next Episode (S)")
+        await meet.keyboard.press("S")
+        check("S goes to the next episode", await until(lambda: hits(show), "recap,next"), await hits(show))
+        check("no page errors", not b.errors, b.errors)
+
+
 async def set_file_switch(b, on):
     """Chrome's "Allow access to file URLs" switch (on for unpacked, off for store installs)."""
     page = await b.ctx.new_page()
@@ -417,7 +488,7 @@ async def test_without_access(p):
 
 async def main():
     async with async_playwright() as p:
-        for t in (test_controls, test_kinds_of_tab, test_local_files, test_not_a_tab, test_without_access):
+        for t in (test_controls, test_kinds_of_tab, test_skip, test_local_files, test_not_a_tab, test_without_access):
             await t(p)
     print(f"\n{'All tests passed' if not failures else str(len(failures)) + ' failed: ' + ', '.join(failures)}")
     sys.exit(1 if failures else 0)

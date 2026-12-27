@@ -13,8 +13,8 @@ const SITES = { origins: ['http://*/*', 'https://*/*'] };
 const FILES = { origins: ['file:///*'] };
 const MEET = 'https://meet.google.com';
 const PREFIX = 'mep-';
-// Google's editors use the capture handle themselves, and Netflix breaks when a script seeks.
-const SKIP = /^https?:\/\/(docs\.google\.com|([^/]+\.)?netflix\.com)(\/|$)/;
+// Google's editors use the capture handle themselves.
+const OFF_LIMITS = /^https?:\/\/docs\.google\.com(\/|$)/;
 
 const key = (meetTab) => `present:${meetTab}`;
 const load = async (meetTab) => (await chrome.storage.session.get(key(meetTab)))[key(meetTab)] || null;
@@ -51,7 +51,7 @@ async function setHandle(tabId, handle) {
 // capture handle. The tab on top in each window comes first: it is nearly always the one.
 async function probe(meetTab, activeOnly) {
   const tabs = (await chrome.tabs.query(activeOnly ? { active: true } : {}))
-    .filter((t) => t.id !== meetTab && !t.discarded && /^(https?|file):/.test(t.url || '') && !SKIP.test(t.url));
+    .filter((t) => t.id !== meetTab && !t.discarded && /^(https?|file):/.test(t.url || '') && !OFF_LIMITS.test(t.url));
   await Promise.all(tabs.map((t) => setHandle(t.id, PREFIX + t.id)));
   return tabs.map((t) => t.id);
 }

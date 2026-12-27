@@ -36,6 +36,8 @@ To update after pulling changes, click the reload icon on the extension in
 ### Control the video you are presenting
 Present a Chrome tab with a video, go back to the Meet tab, and control it from there:
 - **← / →** go 5 seconds back or forward, **K** plays or pauses.
+- **S** presses the site's own skip button while it's on screen: Skip Intro, Skip Recap, Skip
+  Credits, Next Episode or Skip Ad. The bar shows that button too.
 - A small bar has the same controls and shows the time. Drag it anywhere; it stays there.
 - The keys are left alone while you type, or while the picker or a Meet menu is open.
 - The first time, a small bar in Meet asks for access to websites, which is needed to find
@@ -48,7 +50,9 @@ them hidden from extensions until you turn on **Allow access to file URLs** in
 video file without it, a small bar in Meet takes you to that page.
 
 It only works for a shared **Chrome tab** (not a window or the whole screen), and not on
-Netflix or Google Docs, Sheets and Slides.
+Google Docs, Sheets and Slides. On Netflix, play/pause and skip buttons work but the arrow keys
+don't, because its player breaks when an extension seeks. YouTube may ignore the Skip Ad click.
+On sites other than Netflix and YouTube, skip buttons are recognised in English only.
 
 Settings, behind the ⚙ button at the bottom of the picker:
 - **Send as a real reaction**: on = real reaction; off = send in chat instead.
